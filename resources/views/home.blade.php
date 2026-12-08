@@ -49,6 +49,16 @@
         </div>
     </section>
 
+    <!-- Atelier Pillars Strip -->
+    <section class="atelier-strip">
+        <div class="container atelier-strip-grid">
+            <div class="atelier-strip-item"><i data-lucide="award" style="width:15px;height:15px;color:var(--gold);"></i><span>Italian Full-Grain Leather</span></div>
+            <div class="atelier-strip-item"><i data-lucide="watch" style="width:15px;height:15px;color:var(--gold);"></i><span>Sapphire Crystal Horology</span></div>
+            <div class="atelier-strip-item"><i data-lucide="gift" style="width:15px;height:15px;color:var(--gold);"></i><span>Signature Gift Presentation</span></div>
+            <div class="atelier-strip-item"><i data-lucide="truck" style="width:15px;height:15px;color:var(--gold);"></i><span>Insured Express Courier</span></div>
+        </div>
+    </section>
+
     <!-- 2. Men, Women & Unisex Collection Sections -->
     <section class="section-pad">
         <div class="container">

@@ -304,8 +304,11 @@
                     <h3 class="product-title"><a href="./product.html?slug=${encodeURIComponent(p.slug)}">${p.name}</a></h3>
                 </div>
                 <div class="product-price-row">
-                    <span class="product-price">$${p.price.toFixed(2)}</span>
-                    ${p.compare_at_price ? `<span class="product-compare">$${p.compare_at_price.toFixed(2)}</span>` : ''}
+                    <div>
+                        <span class="product-price">$${p.price.toFixed(2)}</span>
+                        ${p.compare_at_price ? `<span class="product-compare" style="margin-left:0.45rem;">$${p.compare_at_price.toFixed(2)}</span>` : ''}
+                    </div>
+                    ${p.colors && p.colors.length ? `<div class="card-swatches">${p.colors.slice(0, 3).map(c => `<span class="card-swatch-dot" title="${c.name}" style="background-color:${c.hex};"></span>`).join('')}</div>` : ''}
                 </div>
             </div>
         </article>`;

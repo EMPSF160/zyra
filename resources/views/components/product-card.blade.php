@@ -46,9 +46,18 @@
         </div>
 
         <div class="product-price-row">
-            <span class="product-price">${{ number_format($product->price, 2) }}</span>
-            @if($product->compare_at_price)
-                <span class="product-compare">${{ number_format($product->compare_at_price, 2) }}</span>
+            <div>
+                <span class="product-price">${{ number_format($product->price, 2) }}</span>
+                @if($product->compare_at_price)
+                    <span class="product-compare" style="margin-left: 0.45rem;">${{ number_format($product->compare_at_price, 2) }}</span>
+                @endif
+            </div>
+            @if(!empty($product->colors))
+                <div class="card-swatches">
+                    @foreach(array_slice($product->colors, 0, 3) as $c)
+                        <span class="card-swatch-dot" title="{{ $c['name'] ?? '' }}" style="background-color: {{ $c['hex'] ?? '#171717' }};"></span>
+                    @endforeach
+                </div>
             @endif
         </div>
     </div>

@@ -32,6 +32,16 @@
             </div>
         </section>
 
+        <!-- Atelier Pillars Strip -->
+        <section class="atelier-strip">
+            <div class="container atelier-strip-grid">
+                <div class="atelier-strip-item"><i data-lucide="award" style="width:15px;height:15px;color:var(--gold);"></i><span>Italian Full-Grain Leather</span></div>
+                <div class="atelier-strip-item"><i data-lucide="watch" style="width:15px;height:15px;color:var(--gold);"></i><span>Sapphire Crystal Horology</span></div>
+                <div class="atelier-strip-item"><i data-lucide="gift" style="width:15px;height:15px;color:var(--gold);"></i><span>Signature Gift Presentation</span></div>
+                <div class="atelier-strip-item"><i data-lucide="truck" style="width:15px;height:15px;color:var(--gold);"></i><span>Insured Express Courier</span></div>
+            </div>
+        </section>
+
         <!-- Men, Women & Unisex Collections -->
         <section class="section-pad">
             <div class="container">
@@ -163,14 +173,17 @@
             }
 
             const trio = [
-                { title: 'Men', sub: 'Timepieces, Carryalls & Fine Leather', href: './shop.html?gender=men', img: './public/images/products/watches/image-107.png' },
-                { title: 'Women', sub: 'Sculptural Handbags, Silk & Belts', href: './shop.html?gender=women', img: './public/images/products/women%20bags/image-155.png' },
-                { title: 'Unisex', sub: 'Eyewear, Tech Cases & Objects', href: './shop.html?gender=unisex', img: './public/images/products/sunglasses/image-118.png' },
+                { num: '01', title: 'Men', sub: 'Timepieces, Carryalls & Fine Leather', href: './shop.html?gender=men', img: './public/images/products/watches/image-107.png' },
+                { num: '02', title: 'Women', sub: 'Sculptural Handbags, Silk & Belts', href: './shop.html?gender=women', img: './public/images/products/women%20bags/image-155.png' },
+                { num: '03', title: 'Unisex', sub: 'Eyewear, Tech Cases & Objects', href: './shop.html?gender=unisex', img: './public/images/products/sunglasses/image-118.png' },
             ];
             document.getElementById('collections-trio').innerHTML = trio.map(c => `
                 <a href="${c.href}" class="collection-tile" data-aos="fade-up">
                     <div>
-                        <span class="eyebrow">ZYRA Atelier</span>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span class="eyebrow">ZYRA Atelier</span>
+                            <span class="font-serif text-gold" style="font-size:1.1rem;">${c.num}</span>
+                        </div>
                         <h3 class="font-serif" style="font-size:2.25rem;font-weight:400;margin-top:0.3rem;">${c.title}</h3>
                         <p class="text-grey" style="font-size:0.88rem;margin-top:0.35rem;">${c.sub}</p>
                     </div>
