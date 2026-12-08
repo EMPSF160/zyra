@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collections | ZYRA</title>
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+    <link rel="stylesheet" href="./public/css/zyra.css">
+</head>
+<body>
+    <main>
+        <section style="background:var(--white);border-bottom:1px solid var(--border);padding:clamp(2.5rem,5vw,4rem) 0;">
+            <div class="container">
+                <span class="eyebrow">ZYRA Atelier</span>
+                <h1 class="section-heading" id="shop-title" style="margin:0.45rem 0 0.75rem;">All Collections</h1>
+                <p class="text-grey" id="shop-subtitle" style="max-width:600px;font-size:0.95rem;">Curated everyday luxury crafted from Italian leather, brushed steel, and mulberry silk.</p>
+            </div>
+        </section>
+
+        <section class="section-pad" style="padding-top:2.5rem;">
+            <div class="container">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding-bottom:2rem;margin-bottom:2rem;border-bottom:1px solid var(--border);">
+                    <div id="cat-filters" style="display:flex;gap:0.5rem;flex-wrap:wrap;"></div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <label for="sort-select" class="eyebrow" style="color:var(--grey);">Sort:</label>
+                        <select id="sort-select" class="luxury-input" style="width:auto;padding:0.5rem 1rem;font-size:0.8rem;">
+                            <option value="featured">Curated</option>
+                            <option value="newest">Newest</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="product-grid" id="shop-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script src="./public/js/catalog-data.js"></script>
+    <script src="./public/js/static-app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const gender = params.get('gender');
+            const category = params.get('category');
+            const filter = params.get('filter');
+            const q = (params.get('q') || '').trim().toLowerCase();
+
+            const categories = window.ZYRA_CATEGORIES || [];
+            let items = [...(window.ZYRA_PRODUCTS || [])];
+
+            if (gender) {
+                items = items.filter(p => p.gender === gender);
+                document.getElementById('shop-title').textContent = gender.charAt(0).toUpperCase() + gender.slice(1) + "'s Collection";
+            }
+            if (category) {
+                const catObj = categories.find(c => c.slug === category);
+                items = items.filter(p => p.category_slug === category);
+                if (catObj) {
+                    document.getElementById('shop-title').textContent = catObj.name;
+                    document.getElementById('shop-subtitle').textContent = catObj.description;
+                }
+            }
+            if (filter === 'new') {
+                items = items.filter(p => p.is_new_arrival);
+                document.getElementById('shop-title').textContent = 'New Arrivals';
+            }
+            if (filter === 'bestsellers') {
+                items = items.filter(p => p.is_best_seller);
+                document.getElementById('shop-title').textContent = 'Best Sellers';
+            }
+            if (q) {
+                items = items.filter(p => p.name.toLowerCase().includes(q) || p.category_name.toLowerCase().includes(q) || (p.material || '').toLowerCase().includes(q));
+                document.getElementById('shop-title').textContent = `Search: "${q}"`;
+                document.getElementById('shop-subtitle').textContent = `${items.length} pieces found.`;
+            }
+
+            document.getElementById('cat-filters').innerHTML = `
+                <a href="./shop.html" style="padding:0.5rem 1rem;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;border:1px solid ${!category ? 'var(--black)' : 'var(--border)'};background:${!category ? 'var(--black)' : 'var(--white)'};color:${!category ? 'var(--ivory)' : 'var(--black)'};">All</a>
+                ${categories.map(c => `<a href="./shop.html?category=${c.slug}" style="padding:0.5rem 1rem;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;border:1px solid ${category === c.slug ? 'var(--gold)' : 'var(--border)'};background:${category === c.slug ? 'var(--beige)' : 'var(--white)'};color:var(--black);">${c.name}</a>`).join('')}`;
+
+            function render(list) {
+                const grid = document.getElementById('shop-grid');
+                if (!list.length) {
+                    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem;background:var(--white);border:1px solid var(--border);"><h2 class="font-serif" style="font-size:2rem;margin-bottom:0.75rem;">No pieces match your selection</h2><a href="./shop.html" class="btn-luxury">View All Pieces</a></div>`;
+                } else {
+                    grid.innerHTML = list.map(window.zyraRenderCard).join('');
+                }
+                if (window.lucide) lucide.createIcons();
+            }
+
+            render(items);
+            document.getElementById('sort-select').addEventListener('change', (e) => {
+                const val = e.target.value;
+                const sorted = [...items];
+                if (val === 'price_asc') sorted.sort((a, b) => a.price - b.price);
+                else if (val === 'price_desc') sorted.sort((a, b) => b.price - a.price);
+                else if (val === 'newest') sorted.sort((a, b) => (b.is_new_arrival ? 1 : 0) - (a.is_new_arrival ? 1 : 0));
+                render(sorted);
+            });
+        });
+    </script>
+</body>
+</html>

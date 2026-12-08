@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Wishlist | ZYRA</title>
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./public/css/zyra.css">
+</head>
+<body>
+    <main>
+        <section class="section-pad" style="padding-top:3rem;">
+            <div class="container">
+                <div style="margin-bottom:2.5rem;border-bottom:1px solid var(--border);padding-bottom:1.5rem;">
+                    <span class="eyebrow">Curated Favorites</span>
+                    <h1 class="section-heading" style="margin-top:0.4rem;">Your Wishlist</h1>
+                </div>
+                <div id="wishlist-root"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="./public/js/catalog-data.js"></script>
+    <script src="./public/js/static-app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ids = window.ZYRA_STATE.getWishlist();
+            const items = (window.ZYRA_PRODUCTS || []).filter(p => ids.includes(p.id));
+            const root = document.getElementById('wishlist-root');
+            if (!items.length) {
+                root.innerHTML = `<div style="background:var(--white);border:1px solid var(--border);padding:4.5rem 1.5rem;text-align:center;"><h2 class="font-serif" style="font-size:2rem;margin-bottom:0.75rem;">Your wishlist is empty</h2><p class="text-grey" style="margin-bottom:2rem;">Save pieces you love while exploring the ZYRA Atelier.</p><a href="./shop.html" class="btn-luxury">Explore Collection</a></div>`;
+            } else {
+                root.innerHTML = `<div class="product-grid">${items.map(window.zyraRenderCard).join('')}</div>`;
+                if (window.lucide) lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

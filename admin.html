@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Atelier | ZYRA</title>
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./public/css/zyra.css">
+</head>
+<body>
+    <main>
+        <section class="section-pad" style="padding-top:3rem;">
+            <div class="container">
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+                    <div><span class="eyebrow">Executive Summary</span><h1 class="section-heading" style="margin-top:0.35rem;">Atelier Admin</h1></div>
+                    <button type="button" id="admin-logout" class="btn-outline" style="padding:0.7rem 1.4rem;">Sign Out</button>
+                </div>
+                <div id="admin-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.25rem;margin-bottom:2.5rem;"></div>
+                <div id="admin-orders" style="background:var(--white);border:1px solid var(--border);padding:2rem;"></div>
+            </div>
+        </section>
+    </main>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="./public/js/catalog-data.js"></script>
+    <script src="./public/js/static-app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = window.ZYRA_PRODUCTS || [];
+            const orders = window.ZYRA_STATE.getOrders();
+            const revenue = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+            document.getElementById('admin-kpis').innerHTML = `
+                <div style="background:var(--white);border:1px solid var(--border);padding:1.5rem;"><span class="luxury-label">Total Revenue</span><div class="font-serif" style="font-size:2.25rem;">$${revenue.toFixed(2)}</div></div>
+                <div style="background:var(--white);border:1px solid var(--border);padding:1.5rem;"><span class="luxury-label">Total Orders</span><div class="font-serif" style="font-size:2.25rem;">${orders.length}</div></div>
+                <div style="background:var(--white);border:1px solid var(--border);padding:1.5rem;"><span class="luxury-label">Catalog Pieces</span><div class="font-serif" style="font-size:2.25rem;">${products.length}</div></div>
+                <div style="background:var(--white);border:1px solid var(--border);padding:1.5rem;"><span class="luxury-label">Categories</span><div class="font-serif" style="font-size:2.25rem;">${(window.ZYRA_CATEGORIES || []).length}</div></div>`;
+            document.getElementById('admin-orders').innerHTML = `<h2 class="font-serif" style="font-size:1.65rem;margin-bottom:1rem;">Recent Orders</h2>` +
+                orders.map(o => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.9rem 0;border-bottom:1px solid var(--border);font-size:0.88rem;">
+                    <div><strong>${o.order_number}</strong> · ${o.customer_name}</div>
+                    <div>$${Number(o.total_amount).toFixed(2)} · <span style="color:var(--gold);text-transform:uppercase;font-size:0.75rem;font-weight:600;">${o.status}</span></div>
+                </div>`).join('');
+            document.getElementById('admin-logout').addEventListener('click', () => {
+                localStorage.removeItem('zyra_user');
+                window.location.href = './index.html';
+            });
+        });
+    </script>
+</body>
+</html>

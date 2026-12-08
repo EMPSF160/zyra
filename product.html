@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piece Details | ZYRA</title>
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./public/css/zyra.css">
+</head>
+<body>
+    <main>
+        <section class="section-pad" style="padding-top:3rem;">
+            <div class="container" id="pdp-container"></div>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="./public/js/catalog-data.js"></script>
+    <script src="./public/js/static-app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slug = new URLSearchParams(window.location.search).get('slug');
+            const products = window.ZYRA_PRODUCTS || [];
+            const p = products.find(x => x.slug === slug) || products[0];
+            if (!p) return;
+
+            document.title = `${p.name} | ZYRA`;
+            const colors = (p.colors && p.colors.length) ? p.colors : [{ name: 'Obsidian Black', hex: '#171717' }];
+            const gallery = (p.gallery && p.gallery.length) ? p.gallery : [p.image];
+            const related = products.filter(x => x.category_id === p.category_id && x.id !== p.id).slice(0, 4);
+
+            document.getElementById('pdp-container').innerHTML = `
+                <div class="pdp-grid">
+                    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+                        <div style="background:var(--white);border:1px solid var(--border);aspect-ratio:4/4.3;display:flex;align-items:center;justify-content:center;padding:clamp(2rem,5vw,4rem);position:relative;">
+                            ${p.discount ? `<span class="discount-pill">-${p.discount}%</span>` : ''}
+                            <img id="pdp-main-image" src="${p.image}" alt="${p.name}" style="max-height:100%;max-width:100%;object-fit:contain;">
+                        </div>
+                        ${gallery.length > 1 ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;">
+                            ${gallery.map((img, i) => `<button type="button" onclick="document.getElementById('pdp-main-image').src='${img}'" style="background:var(--white);border:1px solid ${i === 0 ? 'var(--gold)' : 'var(--border)'};aspect-ratio:1/1;padding:0.75rem;display:flex;align-items:center;justify-content:center;"><img src="${img}" style="max-height:100%;object-fit:contain;"></button>`).join('')}
+                        </div>` : ''}
+                    </div>
+                    <div class="pdp-panel">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                            <span class="eyebrow">${p.category_name} · ${p.gender.toUpperCase()}</span>
+                            <span style="font-size:0.72rem;color:var(--grey);letter-spacing:0.1em;">${p.sku}</span>
+                        </div>
+                        <h1 class="font-serif" style="font-size:clamp(2rem,3vw,2.75rem);font-weight:400;line-height:1.15;margin:0.5rem 0 1rem;">${p.name}</h1>
+                        <div style="display:flex;align-items:baseline;gap:0.85rem;padding-bottom:1.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);">
+                            <span style="font-size:1.45rem;font-weight:500;">$${p.price.toFixed(2)}</span>
+                            ${p.compare_at_price ? `<span style="font-size:1rem;color:var(--grey);text-decoration:line-through;">$${p.compare_at_price.toFixed(2)}</span>` : ''}
+                        </div>
+                        <p class="text-grey" style="font-size:0.92rem;line-height:1.75;margin-bottom:1.75rem;">${p.description}</p>
+                        <div style="margin-bottom:1.5rem;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                                <span class="luxury-label" style="margin:0;">Finish</span>
+                                <span id="pdp-selected-color" style="font-size:0.8rem;">${colors[0].name}</span>
+                            </div>
+                            <div style="display:flex;gap:0.65rem;" id="pdp-swatches">
+                                ${colors.map((c, i) => `<button type="button" class="swatch-btn ${i === 0 ? 'active' : ''}" data-color="${c.name}" title="${c.name}"><span class="swatch-inner" style="background-color:${c.hex};"></span></button>`).join('')}
+                            </div>
+                        </div>
+                        <div style="margin-bottom:1.75rem;">
+                            <span class="luxury-label">Quantity</span>
+                            <div style="display:inline-flex;align-items:center;border:1px solid var(--border-strong);background:var(--white);">
+                                <button type="button" id="qty-minus" style="width:42px;height:42px;font-size:1.1rem;">−</button>
+                                <input type="number" id="pdp-qty" value="1" min="1" max="20" style="width:52px;height:42px;border:none;text-align:center;font-size:0.92rem;outline:none;">
+                                <button type="button" id="qty-plus" style="width:42px;height:42px;font-size:1.1rem;">+</button>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr auto;gap:0.75rem;margin-bottom:1.75rem;">
+                            <button type="button" id="pdp-add-btn" class="btn-luxury js-add-to-bag" data-product-id="${p.id}" data-color="${colors[0].name}" data-quantity="1" style="width:100%;">Add to Shopping Bag</button>
+                            <button type="button" class="btn-outline js-wishlist-toggle" data-product-id="${p.id}" style="padding:0.95rem 1.15rem;" aria-label="Save to Wishlist"><i data-lucide="heart" style="width:18px;height:18px;"></i></button>
+                        </div>
+                        <div style="padding:1.25rem;background:var(--ivory);border:1px solid var(--border);margin-bottom:1.5rem;">
+                            <span class="luxury-label">Delivery Estimate</span>
+                            <div style="display:flex;gap:0.5rem;">
+                                <input type="text" id="delivery-postal" placeholder="Enter ZIP / Postal Code" class="luxury-input" style="padding:0.65rem 0.85rem;font-size:0.84rem;">
+                                <button type="button" id="delivery-check-btn" class="btn-outline" style="padding:0.65rem 1.15rem;white-space:nowrap;">Check</button>
+                            </div>
+                            <div id="delivery-result" style="font-size:0.8rem;color:var(--grey);margin-top:0.6rem;"></div>
+                        </div>
+                        <div style="border-top:1px solid var(--border);padding-top:1.25rem;display:flex;flex-direction:column;gap:0.7rem;font-size:0.84rem;">
+                            <div style="display:flex;justify-content:space-between;gap:1rem;"><span class="text-grey">Material</span><span style="text-align:right;">${p.material || ''}</span></div>
+                            <div style="display:flex;justify-content:space-between;gap:1rem;"><span class="text-grey">Dimensions</span><span style="text-align:right;">${p.dimensions || ''}</span></div>
+                            <div style="display:flex;justify-content:space-between;gap:1rem;"><span class="text-grey">Availability</span><span class="text-gold" style="font-weight:500;">In Stock (${p.stock} pieces)</span></div>
+                        </div>
+                    </div>
+                </div>
+                ${related.length ? `<div style="margin-top:5rem;padding-top:4rem;border-top:1px solid var(--border);"><div class="section-header"><div><span class="eyebrow">Complementary Pieces</span><h2 class="section-heading" style="margin-top:0.35rem;">You May Also Admire</h2></div></div><div class="product-grid">${related.map(window.zyraRenderCard).join('')}</div></div>` : ''}`;
+
+            if (window.lucide) lucide.createIcons();
+
+            document.querySelectorAll('#pdp-swatches .swatch-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#pdp-swatches .swatch-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('pdp-selected-color').textContent = btn.dataset.color;
+                    document.getElementById('pdp-add-btn').dataset.color = btn.dataset.color;
+                });
+            });
+            const qtyInput = document.getElementById('pdp-qty');
+            document.getElementById('qty-minus').addEventListener('click', () => {
+                qtyInput.value = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+                document.getElementById('pdp-add-btn').dataset.quantity = qtyInput.value;
+            });
+            document.getElementById('qty-plus').addEventListener('click', () => {
+                qtyInput.value = Math.min(20, (parseInt(qtyInput.value, 10) || 1) + 1);
+                document.getElementById('pdp-add-btn').dataset.quantity = qtyInput.value;
+            });
+            document.getElementById('delivery-check-btn').addEventListener('click', () => {
+                const postal = document.getElementById('delivery-postal').value.trim();
+                const el = document.getElementById('delivery-result');
+                if (postal.length < 3) { el.textContent = 'Please enter a valid postal or ZIP code.'; el.style.color = '#9e3b3b'; }
+                else { el.textContent = `Complimentary Express Courier to ${postal} within 2–3 business days.`; el.style.color = 'var(--black)'; }
+            });
+        });
+    </script>
+</body>
+</html>

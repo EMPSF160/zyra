@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | ZYRA</title>
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./public/css/zyra.css">
+</head>
+<body data-hide-chrome="true">
+    <main>
+        <section style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2.5rem 1.25rem;">
+            <div style="width:100%;max-width:460px;">
+                <div style="text-align:center;margin-bottom:2rem;">
+                    <a href="./index.html" class="brand-logo" style="justify-content:center;">ZYRA<span class="brand-dot"></span></a>
+                </div>
+                <div style="background:var(--white);border:1px solid var(--border);padding:clamp(2rem,5vw,3rem);">
+                    <div style="text-align:center;margin-bottom:2rem;">
+                        <span class="eyebrow">Private Client Access</span>
+                        <h1 class="font-serif" style="font-size:2.35rem;font-weight:400;margin-top:0.4rem;">Sign In</h1>
+                    </div>
+                    <form id="login-form" style="display:flex;flex-direction:column;gap:1.25rem;">
+                        <div><label class="luxury-label">Email Address</label><input type="email" id="login-email" required class="luxury-input" placeholder="elena@zyra-luxury.com"></div>
+                        <div><label class="luxury-label">Password</label><input type="password" id="login-pass" required class="luxury-input" placeholder="••••••••"></div>
+                        <button type="submit" class="btn-luxury" style="width:100%;">Sign In</button>
+                    </form>
+                    <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);text-align:center;font-size:0.86rem;">
+                        <span class="text-grey">New to ZYRA?</span>
+                        <a href="./register.html" style="color:var(--black);font-weight:500;text-decoration:underline;margin-left:0.35rem;">Create an Account</a>
+                    </div>
+                    <div style="margin-top:1.5rem;padding:1rem;background:var(--ivory);border:1px solid var(--border);font-size:0.78rem;color:var(--grey);">
+                        <div><strong>Demo Client:</strong> elena@zyra-luxury.com / password</div>
+                        <div><strong>Demo Admin:</strong> admin@zyra-luxury.com / password</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const isAdmin = email === 'admin@zyra-luxury.com';
+            localStorage.setItem('zyra_user', JSON.stringify({
+                name: isAdmin ? 'Julian Vance' : 'Elena Rostova',
+                email,
+                role: isAdmin ? 'admin' : 'customer',
+            }));
+            window.location.href = isAdmin ? './admin.html' : './account.html';
+        });
+    </script>
+</body>
+</html>
