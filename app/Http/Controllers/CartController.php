@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CartItem;
+use App\Models\Product;
+use App\Services\StorefrontService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class CartController extends Controller
+{
+    public function index()
+    {
+        $items = StorefrontService::getCartItems();
+        $subtotal = $items->sum(fn ($item) => ($item->product?->price ?? 0) * $item->quantity);
+        $shipping = $subtotal >= 250 || $subtotal == 0 ? 0 : 25;
+        $total = $subtotal + $shipping;
+
+        return view('cart.index', compact('items', 'subtotal', 'shipping', 'total'));
+    }
+
+    public function add(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'exists:products,id'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'color' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $product = Product::findOrFail($validated['product_id']);
+        $quantity = $validated['quantity'] ?? 1;
+        $color = $validated['color'] ?? ($product->colors[0]['name'] ?? 'Signature');
+
+        $query = CartItem::where('product_id', $product->id)->where('color', $color);
+        if (Auth::check()) {
+            $query->where('user_id', Auth::id());
+        } else {
+            $query->where('session_id', session()->getId());
+        }
+
+        $existing = $query->first();
+        if ($existing) {
+            $existing->increment('quantity', $quantity);
+        } else {
+            CartItem::create([
+                'user_id' => Auth::id(),
+                'session_id' => Auth::check() ? null : session()->getId(),
+                'product_id' => $product->id,
+                'color' => $color,
+                'quantity' => $quantity,
+            ]);
+        }
+
+        $cartCount = StorefrontService::getCartCount();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "{$product->name} added to your bag.",
+                'cart_count' => $cartCount,
+            ]);
+        }
+
+        return back()->with('success', "{$product->name} added to your bag.");
+    }
+
+    public function update(Request $request, CartItem $cartItem)
+    {
+        $this->authorizeCartItem($cartItem);
+
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $cartItem->update(['quantity' => $validated['quantity']]);
+
+        return back()->with('success', 'Shopping bag updated.');
+    }
+
+    public function remove(CartItem $cartItem)
+    {
+        $this->authorizeCartItem($cartItem);
+        $cartItem->delete();
+
+        return back()->with('success', 'Item removed from your bag.');
+    }
+
+    private function authorizeCartItem(CartItem $cartItem): void
+    {
+        if (Auth::check()) {
+            abort_if($cartItem->user_id !== Auth::id(), 403);
+        } else {
+            abort_if($cartItem->session_id !== session()->getId(), 403);
+        }
+    }
+}
