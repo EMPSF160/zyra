@@ -296,7 +296,68 @@
         <div id="zyra-toast" class="zyra-toast" role="status" aria-live="polite"></div>
         <button type="button" id="zyra-scroll-top" class="scroll-top-btn" aria-label="Back to Top" title="Back to Top">
             <i data-lucide="arrow-up" style="width:18px;height:18px;"></i>
-        </button>`;
+        </button>
+        <div id="promo-popup-backdrop" class="qv-backdrop" role="dialog" aria-modal="true" aria-label="Festive Atelier Privilege" style="padding:1rem;">
+            <div style="background:var(--white);border:1px solid var(--gold);max-width:540px;width:100%;max-height:92vh;overflow-y:auto;position:relative;padding:clamp(1.5rem,4vw,2.5rem);">
+                <button type="button" id="promo-popup-close" aria-label="Close Promotion" style="position:absolute;top:0.9rem;right:0.9rem;width:34px;height:34px;border:1px solid var(--border);background:var(--white);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+                <div style="text-align:center;margin-bottom:1.25rem;">
+                    <span class="eyebrow">2027 Atelier Privilege</span>
+                    <h2 class="font-serif" style="font-size:clamp(1.65rem,4vw,2.25rem);font-weight:400;margin:0.35rem 0;">Welcome to ZYRA Atelier</h2>
+                    <div style="font-size:clamp(1.75rem,4vw,2.25rem);font-family:var(--font-serif);color:var(--gold);line-height:1.1;margin-bottom:0.45rem;">15% OFF</div>
+                    <p class="text-grey" style="font-size:0.86rem;line-height:1.55;margin:0;">Unlock your exclusive first-purchase invitation across timepieces, leather goods, and eyewear.</p>
+                </div>
+                <form id="promo-lead-form" novalidate style="display:flex;flex-direction:column;gap:0.85rem;">
+                    <input type="hidden" id="promo-country-id" value="US">
+                    <div>
+                        <label for="promo-full-name" class="luxury-label" style="margin-bottom:0.3rem;">Full Name <span style="color:var(--gold);">*</span></label>
+                        <input type="text" id="promo-full-name" required class="luxury-input" placeholder="e.g. Elena Vance" autocomplete="name">
+                    </div>
+                    <div>
+                        <label for="promo-email" class="luxury-label" style="margin-bottom:0.3rem;">Email Address <span class="text-grey" style="font-weight:400;text-transform:none;letter-spacing:0;">(optional if mobile provided)</span></label>
+                        <input type="email" id="promo-email" class="luxury-input" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div style="position:relative;">
+                        <label class="luxury-label" style="margin-bottom:0.3rem;">Country &amp; Dialing Code</label>
+                        <button type="button" id="promo-country-trigger" class="luxury-input" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;background:var(--white);cursor:pointer;">
+                            <span id="promo-country-label" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.88rem;"><span>🇺🇸</span><span>United States (+1)</span></span>
+                            <span style="font-size:0.7rem;color:var(--grey);">▼</span>
+                        </button>
+                        <div id="promo-country-menu" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--white);border:1px solid var(--gold);z-index:30;box-shadow:0 12px 30px rgba(0,0,0,0.12);">
+                            <div style="padding:0.5rem;border-bottom:1px solid var(--border);background:var(--ivory);">
+                                <input type="text" id="promo-country-search" class="luxury-input" placeholder="Search country or code..." style="padding:0.45rem 0.65rem;font-size:0.82rem;">
+                            </div>
+                            <div id="promo-country-list" style="max-height:170px;overflow-y:auto;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="promo-mobile" class="luxury-label" style="margin-bottom:0.3rem;">Mobile Number <span class="text-grey" style="font-weight:400;text-transform:none;letter-spacing:0;">(optional if email provided)</span></label>
+                        <div style="display:flex;align-items:stretch;">
+                            <span id="promo-dial-prefix" style="display:inline-flex;align-items:center;padding:0 0.85rem;background:var(--ivory);border:1px solid var(--border);border-right:none;font-size:0.86rem;font-weight:500;white-space:nowrap;">🇺🇸 +1</span>
+                            <input type="tel" id="promo-mobile" class="luxury-input" placeholder="Mobile number" autocomplete="tel-national" style="flex:1;">
+                        </div>
+                        <p style="font-size:0.72rem;color:var(--grey);margin:0.3rem 0 0;">At least one valid contact (email or mobile number) is required.</p>
+                    </div>
+                    <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.78rem;color:var(--grey);line-height:1.45;cursor:pointer;margin-top:0.15rem;">
+                        <input type="checkbox" id="promo-consent" value="1" checked style="margin-top:0.2rem;accent-color:var(--black);">
+                        <span>I agree to ZYRA's privacy policy and consent to receive my exclusive offer and promotional updates via email or WhatsApp.</span>
+                    </label>
+                    <div id="promo-form-error" style="display:none;padding:0.65rem 0.85rem;border:1px solid #9e3b3b;background:#fdf6f6;color:#9e3b3b;font-size:0.8rem;"></div>
+                    <button type="submit" id="promo-submit-btn" class="btn-luxury" style="width:100%;margin-top:0.2rem;">Unlock My Offer</button>
+                </form>
+                <div id="promo-success-view" style="display:none;text-align:center;padding-top:0.5rem;">
+                    <div style="display:inline-block;padding:0.35rem 0.85rem;border:1px solid var(--gold);color:var(--gold);font-size:0.7rem;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:0.85rem;">Offer Unlocked</div>
+                    <h3 class="font-serif" style="font-size:1.45rem;font-weight:500;margin:0 0 0.65rem;">Congratulations! Your exclusive offer is ready.</h3>
+                    <p class="text-grey" style="font-size:0.85rem;margin-bottom:1.15rem;">Use this code at checkout to enjoy your 15% atelier privilege:</p>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;padding:0.85rem 1rem;background:var(--ivory);border:1px dashed var(--gold);margin-bottom:1.35rem;flex-wrap:wrap;">
+                        <span id="promo-coupon-code" style="font-weight:600;letter-spacing:0.18em;font-size:1rem;">ZYRA15</span>
+                        <button type="button" id="promo-copy-btn" class="btn-outline" style="padding:0.4rem 0.9rem;font-size:0.68rem;">Copy Coupon</button>
+                    </div>
+                    <a href="./shop.html" class="btn-luxury" style="width:100%;display:inline-flex;justify-content:center;">Shop Now</a>
+                </div>
+            </div>
+        </div>`;
 
         document.body.insertAdjacentHTML('afterbegin', headerHtml);
         document.body.insertAdjacentHTML('beforeend', footerHtml + modalHtml);
@@ -482,6 +543,109 @@
         if (scrollTopBtn) {
             scrollTopBtn.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // Promotional Lead Capture Pop-up (Static Mirror)
+        const promoBackdrop = document.getElementById('promo-popup-backdrop');
+        if (promoBackdrop) {
+            const countries = [
+                { iso: 'US', flag: '🇺🇸', name: 'United States', dial: '+1', min: 10, max: 10 },
+                { iso: 'IN', flag: '🇮🇳', name: 'India', dial: '+91', min: 10, max: 10 },
+                { iso: 'GB', flag: '🇬🇧', name: 'United Kingdom', dial: '+44', min: 10, max: 11 },
+                { iso: 'AE', flag: '🇦🇪', name: 'United Arab Emirates', dial: '+971', min: 9, max: 9 },
+                { iso: 'FR', flag: '🇫🇷', name: 'France', dial: '+33', min: 9, max: 9 },
+                { iso: 'IT', flag: '🇮🇹', name: 'Italy', dial: '+39', min: 9, max: 11 },
+                { iso: 'DE', flag: '🇩🇪', name: 'Germany', dial: '+49', min: 10, max: 12 },
+                { iso: 'CA', flag: '🇨🇦', name: 'Canada', dial: '+1', min: 10, max: 10 },
+                { iso: 'AU', flag: '🇦🇺', name: 'Australia', dial: '+61', min: 9, max: 9 },
+                { iso: 'SG', flag: '🇸🇬', name: 'Singapore', dial: '+65', min: 8, max: 8 },
+            ];
+            const listEl = document.getElementById('promo-country-list');
+            const menuEl = document.getElementById('promo-country-menu');
+            const triggerEl = document.getElementById('promo-country-trigger');
+            const searchEl = document.getElementById('promo-country-search');
+            const labelEl = document.getElementById('promo-country-label');
+            const dialPrefixEl = document.getElementById('promo-dial-prefix');
+            const countryIdEl = document.getElementById('promo-country-id');
+            let minLen = 10;
+            let maxLen = 10;
+
+            if (listEl) {
+                listEl.innerHTML = countries.map((c) => `
+                    <button type="button" class="promo-country-option" data-iso="${c.iso}" data-flag="${c.flag}" data-name="${c.name}" data-dial="${c.dial}" data-min="${c.min}" data-max="${c.max}" style="width:100%;text-align:left;padding:0.5rem 0.75rem;display:flex;align-items:center;justify-content:space-between;font-size:0.84rem;border-bottom:1px solid rgba(0,0,0,0.04);background:transparent;cursor:pointer;">
+                        <span>${c.flag} ${c.name}</span>
+                        <span style="color:var(--grey);font-size:0.78rem;">${c.dial}</span>
+                    </button>`).join('');
+            }
+
+            const options = Array.from(document.querySelectorAll('.promo-country-option'));
+            triggerEl?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const open = menuEl.style.display === 'block';
+                menuEl.style.display = open ? 'none' : 'block';
+                if (!open) setTimeout(() => searchEl?.focus(), 40);
+            });
+            document.addEventListener('click', (e) => {
+                if (menuEl && !menuEl.contains(e.target) && e.target !== triggerEl) menuEl.style.display = 'none';
+            });
+            searchEl?.addEventListener('input', () => {
+                const q = searchEl.value.trim().toLowerCase();
+                options.forEach((o) => {
+                    o.style.display = `${o.dataset.name} ${o.dataset.dial}`.toLowerCase().includes(q) ? 'flex' : 'none';
+                });
+            });
+            options.forEach((o) => {
+                o.addEventListener('click', () => {
+                    countryIdEl.value = o.dataset.iso;
+                    labelEl.innerHTML = `<span>${o.dataset.flag}</span><span>${o.dataset.name} (${o.dataset.dial})</span>`;
+                    dialPrefixEl.textContent = `${o.dataset.flag} ${o.dataset.dial}`;
+                    minLen = parseInt(o.dataset.min || '7', 10);
+                    maxLen = parseInt(o.dataset.max || '15', 10);
+                    menuEl.style.display = 'none';
+                });
+            });
+
+            if (!localStorage.getItem('zyra_promo_submitted_1') && !sessionStorage.getItem('zyra_promo_seen_1')) {
+                setTimeout(() => {
+                    promoBackdrop.classList.add('open');
+                    sessionStorage.setItem('zyra_promo_seen_1', '1');
+                }, 600);
+            }
+
+            document.getElementById('promo-popup-close')?.addEventListener('click', () => promoBackdrop.classList.remove('open'));
+            promoBackdrop.addEventListener('click', (e) => { if (e.target === promoBackdrop) promoBackdrop.classList.remove('open'); });
+
+            const promoForm = document.getElementById('promo-lead-form');
+            const errEl = document.getElementById('promo-form-error');
+            promoForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                errEl.style.display = 'none';
+                const fullName = document.getElementById('promo-full-name').value.trim();
+                const email = document.getElementById('promo-email').value.trim();
+                const mobile = document.getElementById('promo-mobile').value.trim();
+                const digits = mobile.replace(/\D+/g, '');
+                const consent = document.getElementById('promo-consent').checked;
+
+                const fail = (m) => { errEl.textContent = m; errEl.style.display = 'block'; };
+                if (fullName.length < 2) return fail('Please enter your full name.');
+                if (!email && !digits) return fail('Please provide at least an email address or a mobile number.');
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid email address.');
+                if (mobile && (digits.length < minLen || digits.length > maxLen)) return fail(`Please enter a valid mobile number (${minLen}–${maxLen} digits).`);
+                if (!consent) return fail('Please accept the privacy and promotional communication consent.');
+
+                const leads = JSON.parse(localStorage.getItem('zyra_promo_leads') || '[]');
+                leads.push({ fullName, email, country: countryIdEl.value, mobile: digits ? `${dialPrefixEl.textContent.split(' ').pop()}${digits}` : '', coupon: 'ZYRA15', submittedAt: new Date().toISOString() });
+                localStorage.setItem('zyra_promo_leads', JSON.stringify(leads));
+                localStorage.setItem('zyra_promo_submitted_1', '1');
+
+                promoForm.style.display = 'none';
+                document.getElementById('promo-success-view').style.display = 'block';
+            });
+
+            document.getElementById('promo-copy-btn')?.addEventListener('click', () => {
+                navigator.clipboard?.writeText('ZYRA15');
+                showToast('Coupon ZYRA15 copied to clipboard.');
             });
         }
     });
