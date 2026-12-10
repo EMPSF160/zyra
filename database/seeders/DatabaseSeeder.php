@@ -360,5 +360,7 @@ class DatabaseSeeder extends Seeder
                 'total' => $p3->price,
             ]);
         }
+
+        $this->call(AdvancedFeaturesSeeder::class);
     }
 }

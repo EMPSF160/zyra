@@ -34,8 +34,11 @@
                         <input type="email" name="email" required class="luxury-input" value="{{ old('email') }}" placeholder="elena@example.com">
                     </div>
                     <div>
-                        <label class="luxury-label">Phone Number</label>
-                        <input type="tel" name="phone" required class="luxury-input" value="{{ old('phone') }}" placeholder="+1 (212) 555-0142">
+                        <label class="luxury-label">Phone Number (WhatsApp)</label>
+                        <div style="display: grid; grid-template-columns: 95px 1fr; gap: 0.5rem;">
+                            <input type="text" name="phone_country_code" class="luxury-input" value="{{ old('phone_country_code', '+1') }}" placeholder="+1">
+                            <input type="tel" name="phone" required class="luxury-input" value="{{ old('phone') }}" placeholder="2125550142">
+                        </div>
                     </div>
                     <div>
                         <label class="luxury-label">Password</label>
@@ -55,6 +58,11 @@
                             </button>
                         </div>
                     </div>
+
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.8rem; color: var(--grey); cursor: pointer;">
+                        <input type="checkbox" name="whatsapp_consent" value="1" checked style="margin-top: 3px;">
+                        <span>Receive order updates, security alerts &amp; private atelier invitations via WhatsApp.</span>
+                    </label>
 
                     <button type="submit" class="btn-luxury" style="width: 100%; margin-top: 0.25rem;">Create Account</button>
                 </form>

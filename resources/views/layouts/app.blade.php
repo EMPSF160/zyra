@@ -344,6 +344,59 @@
         <i data-lucide="arrow-up" style="width: 18px; height: 18px;"></i>
     </button>
 
+    @if(isset($activePopup) && $activePopup && !View::hasSection('hide_chrome'))
+        <!-- Promotional Pop-up Modal -->
+        <div id="promo-popup-backdrop" class="qv-backdrop" data-popup-id="{{ $activePopup->id }}" data-frequency="{{ $activePopup->frequency }}" role="dialog" aria-modal="true" aria-label="{{ $activePopup->title }}">
+            <div style="background: var(--white); border: 1px solid var(--gold); max-width: 520px; width: 100%; position: relative; padding: clamp(2rem, 5vw, 3rem); text-align: center;">
+                <button type="button" id="promo-popup-close" aria-label="Close Promotion" style="position: absolute; top: 1rem; right: 1rem; width: 34px; height: 34px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center;">
+                    <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+                </button>
+                <span class="eyebrow">{{ $activePopup->subtitle ?? 'Exclusive Atelier Offer' }}</span>
+                <h2 class="font-serif" style="font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 400; margin: 0.5rem 0;">{{ $activePopup->title }}</h2>
+                <div style="font-size: 2.25rem; font-family: var(--font-serif); color: var(--gold); margin-bottom: 0.75rem;">
+                    {{ $activePopup->discount_percentage }}% OFF
+                </div>
+                <p class="text-grey" style="font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.5rem;">
+                    {{ $activePopup->description }}
+                </p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.85rem 1rem; background: var(--ivory); border: 1px dashed var(--gold); margin-bottom: 1.5rem;">
+                    <span id="promo-coupon-code" style="font-weight: 600; letter-spacing: 0.18em; font-size: 0.95rem;">{{ $activePopup->coupon_code }}</span>
+                    <button type="button" id="promo-copy-btn" class="btn-outline" style="padding: 0.35rem 0.85rem; font-size: 0.68rem;">Copy Code</button>
+                </div>
+                <a href="{{ $activePopup->cta_url }}" class="btn-luxury" style="width: 100%;">{{ $activePopup->cta_text }}</a>
+            </div>
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const backdrop = document.getElementById('promo-popup-backdrop');
+                if (!backdrop) return;
+                const pid = backdrop.dataset.popupId;
+                const freq = backdrop.dataset.frequency;
+                const key = `zyra_promo_${pid}`;
+                let shouldShow = true;
+                if (freq === 'once_session' && sessionStorage.getItem(key)) shouldShow = false;
+                if (freq === 'once_day') {
+                    const last = localStorage.getItem(key);
+                    if (last && Date.now() - parseInt(last, 10) < 86400000) shouldShow = false;
+                }
+                if (shouldShow) {
+                    setTimeout(() => {
+                        backdrop.classList.add('open');
+                        if (freq === 'once_session') sessionStorage.setItem(key, '1');
+                        if (freq === 'once_day') localStorage.setItem(key, String(Date.now()));
+                    }, 900);
+                }
+                document.getElementById('promo-popup-close')?.addEventListener('click', () => backdrop.classList.remove('open'));
+                backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+                document.getElementById('promo-copy-btn')?.addEventListener('click', () => {
+                    const code = document.getElementById('promo-coupon-code').textContent.trim();
+                    navigator.clipboard?.writeText(code);
+                    if (window.showZyraToast) window.showZyraToast(`Coupon ${code} copied to clipboard.`);
+                });
+            });
+        </script>
+    @endif
+
     <!-- Scripts -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>

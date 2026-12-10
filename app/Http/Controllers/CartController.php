@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Services\StorefrontService;
+use App\Services\WhatsappService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -53,6 +54,21 @@ class CartController extends Controller
         }
 
         $cartCount = StorefrontService::getCartCount();
+
+        if (Auth::check() && Auth::user()->whatsapp_consent && Auth::user()->phone) {
+            $user = Auth::user();
+            WhatsappService::queueMessage(
+                phone: ($user->phone_country_code ?? '+1') . $user->phone,
+                eventType: 'add_to_cart',
+                variables: [
+                    'product_name' => $product->name,
+                    'price' => '$' . number_format((float) $product->price, 2),
+                    'cart_url' => route('cart.index'),
+                ],
+                userId: $user->id,
+                imageUrl: url($product->image)
+            );
+        }
 
         if ($request->expectsJson()) {
             return response()->json([

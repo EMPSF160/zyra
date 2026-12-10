@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\StorefrontService;
+use App\Services\WhatsappService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -34,7 +35,17 @@ class AuthController extends Controller
             $request->session()->regenerate();
             StorefrontService::mergeGuestDataToUser(Auth::id(), $oldSessionId);
 
-            if (Auth::user()->isAdmin()) {
+            $user = Auth::user();
+            if ($user->whatsapp_consent && $user->phone) {
+                WhatsappService::queueMessage(
+                    phone: ($user->phone_country_code ?? '+1') . $user->phone,
+                    eventType: 'login_security',
+                    variables: ['name' => $user->name, 'time' => now()->format('M d, Y H:i')],
+                    userId: $user->id
+                );
+            }
+
+            if ($user->isAdmin()) {
                 return redirect()->intended(route('admin.dashboard'));
             }
 
@@ -60,23 +71,42 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            'phone_country_code' => ['nullable', 'string', 'max:10'],
+            'phone' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'whatsapp_consent' => ['nullable', 'boolean'],
         ]);
 
         $oldSessionId = session()->getId();
+        $dial = $validated['phone_country_code'] ?? '+1';
+        $consent = $request->boolean('whatsapp_consent', true);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
+            'phone_country_code' => $dial,
+            'phone' => $validated['phone'],
             'password' => Hash::make($validated['password']),
             'role' => 'customer',
+            'whatsapp_consent' => $consent,
         ]);
 
         Auth::login($user);
         $request->session()->regenerate();
         StorefrontService::mergeGuestDataToUser($user->id, $oldSessionId);
+
+        if ($consent && $user->phone) {
+            WhatsappService::queueMessage(
+                phone: $dial . $user->phone,
+                eventType: 'welcome',
+                variables: [
+                    'name' => $user->name,
+                    'shop_url' => route('shop.index'),
+                ],
+                userId: $user->id,
+                dedupKey: "welcome_user_{$user->id}"
+            );
+        }
 
         return redirect()->route('account.dashboard')->with('success', 'Welcome to ZYRA. Your private account has been created.');
     }

@@ -8,22 +8,38 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    public const STATUSES = [
+        'Order Confirmed',
+        'Order Packed',
+        'Order Shipped',
+        'Out for Delivery',
+        'Successfully Delivered',
+        'Cancelled',
+        'Returned',
+        'Refund Processed',
+    ];
+
     protected $fillable = [
         'user_id',
         'order_number',
         'tracking_number',
+        'courier_company',
+        'tracking_url',
         'status',
         'customer_name',
         'customer_email',
         'customer_phone',
+        'phone_country_code',
         'shipping_address',
         'city',
         'postal_code',
         'country',
         'payment_method',
         'payment_status',
+        'payment_transaction_id',
         'subtotal',
         'discount_amount',
+        'coupon_code',
         'shipping_amount',
         'total_amount',
         'notes',
@@ -47,5 +63,15 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(OrderCancellation::class);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
     }
 }

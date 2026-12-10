@@ -16,6 +16,8 @@ class OrderItem extends Model
         'price',
         'quantity',
         'total',
+        'status',
+        'cancelled_at',
     ];
 
     protected function casts(): array
@@ -23,6 +25,7 @@ class OrderItem extends Model
         return [
             'price' => 'decimal:2',
             'total' => 'decimal:2',
+            'cancelled_at' => 'datetime',
         ];
     }
 

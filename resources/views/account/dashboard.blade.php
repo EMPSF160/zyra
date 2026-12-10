@@ -37,9 +37,12 @@
                                                 {{ $order->status }}
                                             </span>
                                         </div>
-                                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; flex-wrap: wrap; gap: 0.5rem;">
                                             <span class="text-grey">{{ $order->items->count() }} {{ $order->items->count() === 1 ? 'piece' : 'pieces' }} · ${{ number_format($order->total_amount, 2) }}</span>
-                                            <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" style="text-decoration: underline;">Track Shipment</a>
+                                            <div style="display: flex; gap: 1rem;">
+                                                <a href="{{ route('account.orders.show', $order) }}" style="text-decoration: underline;">Order Details &amp; Cancel</a>
+                                                <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" style="text-decoration: underline;">Track Shipment</a>
+                                            </div>
                                         </div>
                                     </div>
                                 @endforeach
@@ -103,6 +106,10 @@
                             <label class="luxury-label">Country</label>
                             <input type="text" name="country" value="{{ old('country', $user->country) }}" class="luxury-input">
                         </div>
+                        <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.82rem; color: var(--grey); cursor: pointer;">
+                            <input type="checkbox" name="whatsapp_consent" value="1" {{ $user->whatsapp_consent ? 'checked' : '' }} style="margin-top: 3px;">
+                            <span>Subscribe to WhatsApp order, cart &amp; promotional notifications.</span>
+                        </label>
                         <button type="submit" class="btn-luxury" style="margin-top: 0.5rem;">Save Changes</button>
                     </form>
                 </div>

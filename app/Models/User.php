@@ -18,11 +18,13 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'phone_country_code',
         'phone',
         'address',
         'city',
         'postal_code',
         'country',
+        'whatsapp_consent',
     ];
 
     protected $hidden = [
@@ -35,6 +37,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'whatsapp_consent' => 'boolean',
         ];
     }
 
