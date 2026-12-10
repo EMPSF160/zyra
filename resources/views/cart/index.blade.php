@@ -21,7 +21,7 @@
                     <div style="display: flex; flex-direction: column; gap: 1rem;">
                         @foreach($items as $item)
                             @if($item->product)
-                                <div style="background: var(--white); border: 1px solid var(--border); padding: 1.25rem; display: grid; grid-template-columns: 110px 1fr auto; gap: 1.5rem; align-items: center;">
+                                <div class="cart-item-card">
                                     <a href="{{ route('product.show', $item->product->slug) }}" style="background: var(--ivory); padding: 0.75rem; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center;">
                                         <img src="{{ $item->product->image }}" alt="{{ $item->product->name }}" style="max-height: 100%; object-fit: contain;">
                                     </a>
@@ -41,7 +41,7 @@
                                         </form>
                                     </div>
 
-                                    <div style="text-align: right; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 1rem;">
+                                    <div class="cart-item-actions">
                                         <span style="font-size: 1.05rem; font-weight: 500;">${{ number_format($item->product->price * $item->quantity, 2) }}</span>
                                         <form action="{{ route('cart.remove', $item) }}" method="POST">
                                             @csrf

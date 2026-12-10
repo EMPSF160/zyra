@@ -32,13 +32,13 @@
                             <span class="eyebrow">Order {{ $order->order_number }}</span>
                             <h2 class="font-serif" style="font-size: 1.75rem; margin-top: 0.25rem;">Status: {{ ucfirst($order->status) }}</h2>
                         </div>
-                        <div style="text-align: right; font-size: 0.85rem;">
+                        <div class="track-meta">
                             <div class="text-grey">Tracking: {{ $order->tracking_number }}</div>
                             <div>Destination: {{ $order->city }}, {{ $order->country }}</div>
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2.5rem;">
+                    <div class="track-steps">
                         @foreach($steps as $i => $step)
                             <div style="border-top: 2px solid {{ $i <= $currentIdx ? 'var(--gold)' : 'var(--border)' }}; padding-top: 0.75rem;">
                                 <div style="font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: {{ $i <= $currentIdx ? 'var(--black)' : 'var(--grey)' }}; font-weight: {{ $i <= $currentIdx ? '600' : '400' }};">

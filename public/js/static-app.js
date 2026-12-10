@@ -81,6 +81,16 @@
         const user = getUser();
         const accountHref = user ? (user.role === 'admin' ? './admin.html' : './account.html') : './login.html';
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const curGender = urlParams.get('gender');
+        const curFilter = urlParams.get('filter');
+        const isShopPage = window.location.pathname.endsWith('shop.html');
+        const isMenActive = isShopPage && curGender === 'men';
+        const isWomenActive = isShopPage && curGender === 'women';
+        const isUnisexActive = isShopPage && curGender === 'unisex';
+        const isNewActive = isShopPage && curFilter === 'new';
+        const isCollectionsActive = isShopPage && !curGender && curFilter !== 'new';
+
         const headerHtml = `
         <div class="fixed-nav-wrapper">
             <div class="announcement-bar">
@@ -93,7 +103,7 @@
                     </a>
                     <ul class="nav-center">
                         <li class="nav-item">
-                            <a href="./shop.html?gender=men" class="nav-link">Men</a>
+                            <a href="./shop.html?gender=men" class="nav-link ${isMenActive ? 'active' : ''}">Men</a>
                             <div class="mega-menu"><div class="container mega-grid">
                                 <div><span class="eyebrow" style="margin-bottom:1rem;">Men's Atelier</span>
                                     <ul class="mega-links">
@@ -105,7 +115,7 @@
                             </div></div>
                         </li>
                         <li class="nav-item">
-                            <a href="./shop.html?gender=women" class="nav-link">Women</a>
+                            <a href="./shop.html?gender=women" class="nav-link ${isWomenActive ? 'active' : ''}">Women</a>
                             <div class="mega-menu"><div class="container mega-grid">
                                 <div><span class="eyebrow" style="margin-bottom:1rem;">Women's Atelier</span>
                                     <ul class="mega-links">
@@ -117,7 +127,7 @@
                             </div></div>
                         </li>
                         <li class="nav-item">
-                            <a href="./shop.html?gender=unisex" class="nav-link">Unisex</a>
+                            <a href="./shop.html?gender=unisex" class="nav-link ${isUnisexActive ? 'active' : ''}">Unisex</a>
                             <div class="mega-menu"><div class="container mega-grid">
                                 <div><span class="eyebrow" style="margin-bottom:1rem;">Unisex Objects</span>
                                     <ul class="mega-links">
@@ -128,9 +138,9 @@
                                 <div class="mega-cards">${renderMegaCards(unisexCats)}</div>
                             </div></div>
                         </li>
-                        <li class="nav-item"><a href="./shop.html?filter=new" class="nav-link">New Arrivals</a></li>
+                        <li class="nav-item"><a href="./shop.html?filter=new" class="nav-link ${isNewActive ? 'active' : ''}">New Arrivals</a></li>
                         <li class="nav-item">
-                            <a href="./shop.html" class="nav-link">Collections</a>
+                            <a href="./shop.html" class="nav-link ${isCollectionsActive ? 'active' : ''}">Collections</a>
                             <div class="mega-menu"><div class="container mega-grid">
                                 <div><span class="eyebrow" style="margin-bottom:1rem;">Curated Categories</span>
                                     <ul class="mega-links">
@@ -172,9 +182,9 @@
                 <a href="./index.html" class="brand-logo" style="font-size:1.5rem;">ZYRA<span class="brand-dot"></span></a>
                 <button type="button" id="mobile-menu-close" aria-label="Close Menu"><i data-lucide="x" style="width:24px;height:24px;"></i></button>
             </div>
-            <form action="./shop.html" method="GET" style="margin:1.5rem 0;display:flex;border-bottom:1px solid var(--black);padding-bottom:0.5rem;">
+            <form action="./shop.html" method="GET" style="margin:1.5rem 0;display:flex;gap:0.5rem;border-bottom:1px solid var(--black);padding-bottom:0.5rem;">
                 <input type="text" name="q" placeholder="Search ZYRA Atelier..." style="flex:1;border:none;background:transparent;outline:none;font-size:0.95rem;">
-                <button type="submit" aria-label="Submit Search"><i data-lucide="search" style="width:18px;height:18px;"></i></button>
+                <button type="submit" aria-label="Submit Search" style="padding:0.45rem 0.9rem;background:var(--black);color:var(--ivory);font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;">Search</button>
             </form>
             <nav style="display:flex;flex-direction:column;gap:1.25rem;padding:1rem 0;border-bottom:1px solid var(--border);">
                 <a href="./shop.html?gender=men" class="font-serif" style="font-size:1.65rem;">Men</a>
@@ -200,6 +210,12 @@
                         <p style="font-size:0.88rem;color:rgba(250,249,246,0.68);max-width:300px;line-height:1.7;">
                             The Art of Everyday Luxury. Modern accessories sculpted in full-grain leather, brushed steel, and pure mulberry silk.
                         </p>
+                        <div class="footer-social">
+                            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i data-lucide="instagram" style="width:16px;height:16px;"></i></a>
+                            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i data-lucide="facebook" style="width:16px;height:16px;"></i></a>
+                            <a href="https://x.com" target="_blank" rel="noopener" aria-label="X"><i data-lucide="twitter" style="width:16px;height:16px;"></i></a>
+                            <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i data-lucide="youtube" style="width:16px;height:16px;"></i></a>
+                        </div>
                     </div>
                     <div>
                         <div class="footer-heading">Collections</div>
@@ -269,7 +285,10 @@
                 </div>
             </div>
         </div>
-        <div id="zyra-toast" class="zyra-toast" role="status" aria-live="polite"></div>`;
+        <div id="zyra-toast" class="zyra-toast" role="status" aria-live="polite"></div>
+        <button type="button" id="zyra-scroll-top" class="scroll-top-btn" aria-label="Back to Top" title="Back to Top">
+            <i data-lucide="arrow-up" style="width:18px;height:18px;"></i>
+        </button>`;
 
         document.body.insertAdjacentHTML('afterbegin', headerHtml);
         document.body.insertAdjacentHTML('beforeend', footerHtml + modalHtml);
@@ -448,6 +467,13 @@
             qvClose.addEventListener('click', () => { qvBackdrop.classList.remove('open'); document.body.style.overflow = ''; });
             qvBackdrop.addEventListener('click', (e) => {
                 if (e.target === qvBackdrop) { qvBackdrop.classList.remove('open'); document.body.style.overflow = ''; }
+            });
+        }
+
+        const scrollTopBtn = document.getElementById('zyra-scroll-top');
+        if (scrollTopBtn) {
+            scrollTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         }
     });

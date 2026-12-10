@@ -47,9 +47,9 @@
             root.innerHTML = `<div style="background:var(--white);border:1px solid var(--border);padding:clamp(1.5rem,4vw,2.5rem);">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding-bottom:1.5rem;margin-bottom:2rem;border-bottom:1px solid var(--border);">
                     <div><span class="eyebrow">Order ${order.order_number}</span><h2 class="font-serif" style="font-size:1.75rem;margin-top:0.25rem;">Status: ${order.status.toUpperCase()}</h2></div>
-                    <div style="text-align:right;font-size:0.85rem;"><div class="text-grey">Tracking: ${order.tracking_number}</div><div>Destination: ${order.city}, ${order.country}</div></div>
+                    <div class="track-meta"><div class="text-grey">Tracking: ${order.tracking_number}</div><div>Destination: ${order.city}, ${order.country}</div></div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem;">
+                <div class="track-steps">
                     ${steps.map((s, i) => `<div style="border-top:2px solid ${i <= idx ? 'var(--gold)' : 'var(--border)'};padding-top:0.75rem;"><div style="font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:${i <= idx ? 'var(--black)' : 'var(--grey)'};font-weight:${i <= idx ? '600' : '400'};">${s}</div></div>`).join('')}
                 </div>
                 ${(order.items || []).map(it => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border);font-size:0.9rem;">

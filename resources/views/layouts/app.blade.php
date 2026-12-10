@@ -195,9 +195,9 @@
             </button>
         </div>
 
-        <form action="{{ route('shop.search') }}" method="GET" style="margin: 1.5rem 0; display: flex; border-bottom: 1px solid var(--black); padding-bottom: 0.5rem;">
+        <form action="{{ route('shop.search') }}" method="GET" style="margin: 1.5rem 0; display: flex; gap: 0.5rem; border-bottom: 1px solid var(--black); padding-bottom: 0.5rem;">
             <input type="text" name="q" placeholder="Search ZYRA Atelier..." style="flex:1; border:none; background:transparent; outline:none; font-size:0.95rem;">
-            <button type="submit" aria-label="Submit Search"><i data-lucide="search" style="width: 18px; height: 18px;"></i></button>
+            <button type="submit" aria-label="Submit Search" style="padding: 0.45rem 0.9rem; background: var(--black); color: var(--ivory); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;">Search</button>
         </form>
 
         <nav style="display: flex; flex-direction: column; gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid var(--border);">
@@ -254,6 +254,12 @@
                     <p style="font-size: 0.88rem; color: rgba(250, 249, 246, 0.68); max-width: 300px; line-height: 1.7;">
                         The Art of Everyday Luxury. Modern accessories sculpted in full-grain leather, brushed steel, and pure mulberry silk.
                     </p>
+                    <div class="footer-social">
+                        <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i data-lucide="instagram" style="width:16px;height:16px;"></i></a>
+                        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i data-lucide="facebook" style="width:16px;height:16px;"></i></a>
+                        <a href="https://x.com" target="_blank" rel="noopener" aria-label="X"><i data-lucide="twitter" style="width:16px;height:16px;"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i data-lucide="youtube" style="width:16px;height:16px;"></i></a>
+                    </div>
                 </div>
 
                 <div>
@@ -332,6 +338,11 @@
 
     <!-- Toast Notification -->
     <div id="zyra-toast" class="zyra-toast" role="status" aria-live="polite"></div>
+
+    <!-- Scroll to Top Button -->
+    <button type="button" id="zyra-scroll-top" class="scroll-top-btn" aria-label="Back to Top" title="Back to Top">
+        <i data-lucide="arrow-up" style="width: 18px; height: 18px;"></i>
+    </button>
 
     <!-- Scripts -->
     <script src="https://unpkg.com/lucide@latest"></script>
