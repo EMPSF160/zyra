@@ -3,11 +3,15 @@
 namespace App\Services;
 
 use App\Jobs\SendWhatsappMessageJob;
+use App\Mail\PromotionalLeadAdminMail;
+use App\Mail\PromotionalLeadCustomerMail;
 use App\Models\Order;
+use App\Models\PromotionalLead;
 use App\Models\WhatsappLog;
 use App\Models\WhatsappSetting;
 use App\Models\WhatsappTemplate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 
 class WhatsappService
 {
@@ -156,6 +160,114 @@ class WhatsappService
             orderId: $order->id,
             dedupKey: 'order_status_' . $order->id . '_' . md5($order->status)
         );
+    }
+
+    public static function sendDirectMessage(
+        string $phone,
+        string $eventType,
+        string $body,
+        ?string $dedupKey = null
+    ): ?WhatsappLog {
+        $cleanPhone = preg_replace('/[^0-9+]/', '', $phone);
+        if ($cleanPhone === '') {
+            return null;
+        }
+
+        if ($dedupKey && WhatsappLog::where('dedup_key', $dedupKey)->exists()) {
+            return null;
+        }
+
+        $settings = WhatsappSetting::current();
+        if (!$settings->is_enabled) {
+            return null;
+        }
+
+        $log = WhatsappLog::create([
+            'phone' => $cleanPhone,
+            'event_type' => $eventType,
+            'dedup_key' => $dedupKey,
+            'message_body' => $body,
+            'status' => 'queued',
+        ]);
+
+        SendWhatsappMessageJob::dispatch($log->id, null);
+
+        return $log->fresh();
+    }
+
+    public static function sendPromotionalLeadNotifications(PromotionalLead $lead): void
+    {
+        $settings = WhatsappSetting::current();
+        $dateText = ($lead->submitted_at ?? $lead->created_at ?? now())->format('d F Y, h:i A');
+
+        // 1. Admin WhatsApp Alert
+        $adminWaStatus = 'skipped';
+        if (!empty($settings->admin_notification_phone)) {
+            $adminMessage = "New Zyra Website Lead!\n"
+                . "Name: {$lead->full_name}\n"
+                . "Email: " . ($lead->email ?: 'Not provided') . "\n"
+                . "Mobile: " . ($lead->full_phone ?: 'Not provided') . "\n"
+                . "Country: " . ($lead->country_name ?: 'Not specified') . "\n"
+                . "Campaign: {$lead->campaign_name}\n"
+                . "Coupon: {$lead->coupon_code}\n"
+                . "Date: {$dateText}\n"
+                . "A new customer has registered interest in your promotional offer.";
+
+            $waLog = self::sendDirectMessage(
+                $settings->admin_notification_phone,
+                'promo_lead_admin',
+                $adminMessage,
+                "promo_lead_admin_wa_{$lead->id}"
+            );
+            $adminWaStatus = $waLog ? $waLog->status : 'skipped';
+        }
+
+        // 2. Admin Email Alert
+        $adminEmailStatus = 'skipped';
+        $adminEmail = $settings->admin_notification_email ?: env('ADMIN_NOTIFICATION_EMAIL', 'admin@zyra-luxury.com');
+        if (!empty($adminEmail)) {
+            try {
+                Mail::to($adminEmail)->send(new PromotionalLeadAdminMail($lead));
+                $adminEmailStatus = config('mail.default') === 'log' ? 'logged' : 'sent';
+            } catch (\Throwable) {
+                $adminEmailStatus = 'failed';
+            }
+        }
+
+        // 3. Optional Customer Coupon Delivery (when consent is given)
+        $customerWaStatus = 'skipped';
+        $customerEmailStatus = 'skipped';
+
+        if ($lead->consent_given) {
+            if (!empty($lead->full_phone)) {
+                $custWaMsg = "Congratulations {$lead->full_name}! Your exclusive ZYRA {$lead->discount_percentage}% OFF offer ({$lead->campaign_name}) is ready.\n"
+                    . "Coupon Code: {$lead->coupon_code}\n"
+                    . "Shop Now: " . url('/shop');
+                $custLog = self::sendDirectMessage(
+                    $lead->full_phone,
+                    'promo_lead_customer',
+                    $custWaMsg,
+                    "promo_lead_cust_wa_{$lead->id}"
+                );
+                $customerWaStatus = $custLog ? $custLog->status : 'skipped';
+            }
+
+            if (!empty($lead->email)) {
+                try {
+                    Mail::to($lead->email)->send(new PromotionalLeadCustomerMail($lead));
+                    $customerEmailStatus = config('mail.default') === 'log' ? 'logged' : 'sent';
+                } catch (\Throwable) {
+                    $customerEmailStatus = 'failed';
+                }
+            }
+        }
+
+        $lead->update([
+            'admin_whatsapp_status' => $adminWaStatus,
+            'admin_email_status' => $adminEmailStatus,
+            'customer_whatsapp_status' => $customerWaStatus,
+            'customer_email_status' => $customerEmailStatus,
+        ]);
     }
 
     private static function fallbackBody(string $eventType): string

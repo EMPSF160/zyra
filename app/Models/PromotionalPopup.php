@@ -29,4 +29,9 @@ class PromotionalPopup extends Model
             'is_active' => 'boolean',
         ];
     }
+
+    public function leads()
+    {
+        return $this->hasMany(PromotionalLead::class, 'promotional_popup_id');
+    }
 }

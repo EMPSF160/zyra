@@ -10,6 +10,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderCancellation;
 use App\Models\Product;
+use App\Models\PromotionalLead;
 use App\Models\PromotionalPopup;
 use App\Models\Refund;
 use App\Models\User;
@@ -124,6 +125,7 @@ class AdminController extends Controller
             'business_account_id' => ['nullable', 'string', 'max:120'],
             'access_token' => ['nullable', 'string', 'max:1000'],
             'admin_notification_phone' => ['nullable', 'string', 'max:30'],
+            'admin_notification_email' => ['nullable', 'email', 'max:180'],
             'abandoned_cart_intervals' => ['nullable', 'string', 'max:120'],
             'cancellable_statuses' => ['nullable', 'array'],
         ]);
@@ -141,6 +143,7 @@ class AdminController extends Controller
             'business_account_id' => $validated['business_account_id'],
             'access_token' => $validated['access_token'] ?: $settings->access_token,
             'admin_notification_phone' => $validated['admin_notification_phone'],
+            'admin_notification_email' => $validated['admin_notification_email'] ?? $settings->admin_notification_email,
             'is_enabled' => $request->boolean('is_enabled'),
             'abandoned_cart_intervals' => $intervals ?: [30, 120, 1440],
             'cancellable_statuses' => $validated['cancellable_statuses'] ?? ['Order Confirmed', 'Order Packed'],
@@ -180,7 +183,7 @@ class AdminController extends Controller
     // Promotional Pop-ups
     public function popups()
     {
-        $popups = PromotionalPopup::latest()->get();
+        $popups = PromotionalPopup::withCount('leads')->latest()->get();
 
         return view('admin.popups', compact('popups'));
     }
@@ -209,6 +212,28 @@ class AdminController extends Controller
         return back()->with('success', 'Promotional pop-up created.');
     }
 
+    public function updatePopup(Request $request, PromotionalPopup $popup)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'discount_percentage' => ['required', 'integer', 'min:1', 'max:95'],
+            'coupon_code' => ['required', 'string', 'max:50'],
+            'cta_text' => ['required', 'string', 'max:60'],
+            'cta_url' => ['required', 'string', 'max:255'],
+            'target_audience' => ['required', 'in:all,new,existing'],
+            'frequency' => ['required', 'in:once_session,once_day,always'],
+            'starts_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date'],
+        ]);
+
+        $validated['coupon_code'] = strtoupper($validated['coupon_code']);
+        $popup->update($validated);
+
+        return back()->with('success', "Pop-up '{$popup->title}' updated.");
+    }
+
     public function togglePopup(PromotionalPopup $popup)
     {
         $popup->update(['is_active' => !$popup->is_active]);
@@ -221,6 +246,106 @@ class AdminController extends Controller
         $popup->delete();
 
         return back()->with('success', 'Promotional pop-up deleted.');
+    }
+
+    // Promotional Leads
+    public function promoLeads(Request $request)
+    {
+        $query = PromotionalLead::with(['popup', 'country'])->latest('submitted_at');
+
+        if ($request->filled('q')) {
+            $q = trim($request->q);
+            $query->where(function ($sub) use ($q) {
+                $sub->where('full_name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('full_phone', 'like', "%{$q}%")
+                    ->orWhere('coupon_code', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('campaign_id')) {
+            $query->where('promotional_popup_id', $request->campaign_id);
+        }
+
+        $leads = $query->paginate(25)->withQueryString();
+        $campaigns = PromotionalPopup::withCount('leads')->orderBy('title')->get();
+        $settings = WhatsappSetting::current();
+
+        return view('admin.promo-leads', compact('leads', 'campaigns', 'settings'));
+    }
+
+    public function saveLeadNotificationSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'admin_notification_phone' => ['nullable', 'string', 'max:30'],
+            'admin_notification_email' => ['nullable', 'email', 'max:180'],
+        ]);
+
+        $settings = WhatsappSetting::current();
+        $settings->update([
+            'admin_notification_phone' => $validated['admin_notification_phone'],
+            'admin_notification_email' => $validated['admin_notification_email'],
+        ]);
+
+        return back()->with('success', 'Admin lead alert WhatsApp & email updated.');
+    }
+
+    public function exportPromoLeads(Request $request)
+    {
+        $query = PromotionalLead::latest('submitted_at');
+
+        if ($request->filled('q')) {
+            $q = trim($request->q);
+            $query->where(function ($sub) use ($q) {
+                $sub->where('full_name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('full_phone', 'like', "%{$q}%")
+                    ->orWhere('coupon_code', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('campaign_id')) {
+            $query->where('promotional_popup_id', $request->campaign_id);
+        }
+
+        $leads = $query->get();
+
+        return response()->streamDownload(function () use ($leads) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, [
+                'ID',
+                'Full Name',
+                'Email',
+                'Country',
+                'Mobile Number',
+                'Campaign',
+                'Coupon Code',
+                'Discount %',
+                'Admin WA Status',
+                'Admin Email Status',
+                'Customer WA Status',
+                'Customer Email Status',
+                'Submitted At',
+            ]);
+            foreach ($leads as $lead) {
+                fputcsv($out, [
+                    $lead->id,
+                    $lead->full_name,
+                    $lead->email ?: '',
+                    $lead->country_name ?: '',
+                    $lead->full_phone ?: '',
+                    $lead->campaign_name,
+                    $lead->coupon_code,
+                    $lead->discount_percentage,
+                    $lead->admin_whatsapp_status,
+                    $lead->admin_email_status,
+                    $lead->customer_whatsapp_status,
+                    $lead->customer_email_status,
+                    optional($lead->submitted_at ?? $lead->created_at)->toDateTimeString(),
+                ]);
+            }
+            fclose($out);
+        }, 'zyra-promo-leads-' . now()->format('Ymd-His') . '.csv');
     }
 
     // Coupons

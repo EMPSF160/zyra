@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Country;
 use App\Models\PromotionalPopup;
 use App\Services\StorefrontService;
 use Illuminate\Support\Facades\Auth;
@@ -30,11 +31,17 @@ class AppServiceProvider extends ServiceProvider
                     ->latest()
                     ->first();
 
+                $popupCountries = Country::where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('name')
+                    ->get();
+
                 $view->with([
                     'cartCount' => StorefrontService::getCartCount(),
                     'wishlistIds' => StorefrontService::getWishlistProductIds(),
                     'megaMenu' => StorefrontService::getMegaMenuCategories(),
                     'activePopup' => $activePopup,
+                    'popupCountries' => $popupCountries,
                 ]);
             } catch (\Throwable) {
                 $view->with([
@@ -42,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
                     'wishlistIds' => [],
                     'megaMenu' => ['men' => collect(), 'women' => collect(), 'unisex' => collect(), 'all' => collect()],
                     'activePopup' => null,
+                    'popupCountries' => collect(),
                 ]);
             }
         });

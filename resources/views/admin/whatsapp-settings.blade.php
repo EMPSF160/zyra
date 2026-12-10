@@ -24,8 +24,12 @@
                 <input type="text" name="business_account_id" class="luxury-input" value="{{ $settings->business_account_id }}">
             </div>
             <div class="col-md-6">
-                <label class="luxury-label">Admin Notification Phone</label>
-                <input type="text" name="admin_notification_phone" class="luxury-input" value="{{ $settings->admin_notification_phone }}">
+                <label class="luxury-label">Admin Notification Phone (WhatsApp)</label>
+                <input type="text" name="admin_notification_phone" class="luxury-input" value="{{ $settings->admin_notification_phone }}" placeholder="+12125550190">
+            </div>
+            <div class="col-md-6">
+                <label class="luxury-label">Admin Notification Email</label>
+                <input type="email" name="admin_notification_email" class="luxury-input" value="{{ $settings->admin_notification_email }}" placeholder="admin@zyra-luxury.com">
             </div>
             <div class="col-12">
                 <label class="luxury-label">Permanent Access Token</label>

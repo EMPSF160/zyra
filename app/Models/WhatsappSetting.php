@@ -13,6 +13,7 @@ class WhatsappSetting extends Model
         'business_account_id',
         'access_token',
         'admin_notification_phone',
+        'admin_notification_email',
         'is_enabled',
         'abandoned_cart_intervals',
         'cancellable_statuses',

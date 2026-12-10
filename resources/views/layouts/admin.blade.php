@@ -41,6 +41,7 @@
                     <li><a href="{{ route('admin.cancellations') }}" class="{{ request()->routeIs('admin.cancellations') ? 'active' : '' }}"><i data-lucide="x-circle" style="width:15px;height:15px;"></i> Cancellations</a></li>
                     <li><a href="{{ route('admin.refunds') }}" class="{{ request()->routeIs('admin.refunds') ? 'active' : '' }}"><i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i> Refunds</a></li>
                     <li><a href="{{ route('admin.popups') }}" class="{{ request()->routeIs('admin.popups') ? 'active' : '' }}"><i data-lucide="sparkles" style="width:15px;height:15px;"></i> Promo Pop-ups</a></li>
+                    <li><a href="{{ route('admin.promo.leads') }}" class="{{ request()->routeIs('admin.promo.leads') ? 'active' : '' }}"><i data-lucide="user-plus" style="width:15px;height:15px;"></i> Promo Leads</a></li>
                     <li><a href="{{ route('admin.coupons') }}" class="{{ request()->routeIs('admin.coupons') ? 'active' : '' }}"><i data-lucide="ticket" style="width:15px;height:15px;"></i> Coupons</a></li>
                     <li><a href="{{ route('admin.abandoned.carts') }}" class="{{ request()->routeIs('admin.abandoned.carts') ? 'active' : '' }}"><i data-lucide="clock" style="width:15px;height:15px;"></i> Abandoned Carts</a></li>
                     <li><a href="{{ route('admin.whatsapp.settings') }}" class="{{ request()->routeIs('admin.whatsapp.settings') ? 'active' : '' }}"><i data-lucide="message-circle" style="width:15px;height:15px;"></i> WhatsApp API</a></li>

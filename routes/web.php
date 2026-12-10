@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PromoLeadController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 // Storefront
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::post('/newsletter', [HomeController::class, 'subscribe'])->name('newsletter.subscribe');
+Route::post('/promo-lead', [PromoLeadController::class, 'store'])->name('promo.lead.store');
 
 // Shop & Collections
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
@@ -74,11 +76,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/whatsapp/templates/{template}', [AdminController::class, 'updateWhatsappTemplate'])->name('whatsapp.templates.update');
     Route::get('/whatsapp/logs', [AdminController::class, 'whatsappLogs'])->name('whatsapp.logs');
 
-    // Promotional Pop-ups & Coupons
+    // Promotional Pop-ups, Leads & Coupons
     Route::get('/popups', [AdminController::class, 'popups'])->name('popups');
     Route::post('/popups', [AdminController::class, 'storePopup'])->name('popups.store');
+    Route::patch('/popups/{popup}', [AdminController::class, 'updatePopup'])->name('popups.update');
     Route::patch('/popups/{popup}/toggle', [AdminController::class, 'togglePopup'])->name('popups.toggle');
     Route::delete('/popups/{popup}', [AdminController::class, 'deletePopup'])->name('popups.delete');
+
+    Route::get('/promo-leads', [AdminController::class, 'promoLeads'])->name('promo.leads');
+    Route::post('/promo-leads/settings', [AdminController::class, 'saveLeadNotificationSettings'])->name('promo.leads.settings');
+    Route::get('/promo-leads/export', [AdminController::class, 'exportPromoLeads'])->name('promo.leads.export');
 
     Route::get('/coupons', [AdminController::class, 'coupons'])->name('coupons');
     Route::post('/coupons', [AdminController::class, 'storeCoupon'])->name('coupons.store');
