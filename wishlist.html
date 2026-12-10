@@ -29,14 +29,17 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const ids = window.ZYRA_STATE.getWishlist();
-            const items = (window.ZYRA_PRODUCTS || []).filter(p => ids.includes(p.id));
+            const products = window.ZYRA_PRODUCTS || [];
+            const items = products.filter(p => ids.includes(p.id));
+            const recommended = products.filter(p => p.is_best_seller).slice(0, 4);
             const root = document.getElementById('wishlist-root');
             if (!items.length) {
-                root.innerHTML = `<div style="background:var(--white);border:1px solid var(--border);padding:4.5rem 1.5rem;text-align:center;"><h2 class="font-serif" style="font-size:2rem;margin-bottom:0.75rem;">Your wishlist is empty</h2><p class="text-grey" style="margin-bottom:2rem;">Save pieces you love while exploring the ZYRA Atelier.</p><a href="./shop.html" class="btn-luxury">Explore Collection</a></div>`;
+                root.innerHTML = `<div style="background:var(--white);border:1px solid var(--border);padding:3.5rem 1.5rem;text-align:center;margin-bottom:3.5rem;"><h2 class="font-serif" style="font-size:2rem;margin-bottom:0.75rem;">Your wishlist is empty</h2><p class="text-grey" style="margin-bottom:2rem;">Save pieces you love while exploring the ZYRA Atelier.</p><a href="./shop.html" class="btn-luxury">Explore Collection</a></div>
+                <div><div class="section-header"><div><span class="eyebrow">Curated For You</span><h2 class="section-heading" style="margin-top:0.35rem;">Recommended from the Atelier</h2></div></div><div class="product-grid">${recommended.map(window.zyraRenderCard).join('')}</div></div>`;
             } else {
                 root.innerHTML = `<div class="product-grid">${items.map(window.zyraRenderCard).join('')}</div>`;
-                if (window.lucide) lucide.createIcons();
             }
+            if (window.lucide) lucide.createIcons();
         });
     </script>
 </body>

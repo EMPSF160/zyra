@@ -19,8 +19,11 @@ class WishlistController extends Controller
         }
 
         $items = $query->get();
+        $recommended = $items->isEmpty()
+            ? Product::with('category')->where('is_best_seller', true)->take(4)->get()
+            : collect();
 
-        return view('wishlist.index', compact('items'));
+        return view('wishlist.index', compact('items', 'recommended'));
     }
 
     public function toggle(Request $request)
