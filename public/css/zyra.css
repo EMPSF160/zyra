@@ -1341,7 +1341,7 @@ body.has-fixed-nav {
 
 .auth-social-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.65rem;
 }
 
@@ -1350,7 +1350,9 @@ body.has-fixed-nav {
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    padding: 0.7rem 0.5rem;
+    width: 100%;
+    min-width: 0;
+    padding: 0.72rem 0.5rem;
     border: 1px solid var(--border-strong);
     background-color: var(--white);
     font-size: 0.74rem;
@@ -1362,6 +1364,12 @@ body.has-fixed-nav {
 .auth-social-btn:hover {
     border-color: var(--gold);
     color: var(--gold);
+}
+
+@media (max-width: 480px) {
+    .auth-social-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Product Detail Page */
