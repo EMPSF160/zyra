@@ -40,7 +40,8 @@ class ShopController extends Controller
             $pageSubtitle = 'Most-coveted pieces defining modern everyday luxury.';
         }
 
-        $this->applySorting($query, $request->get('sort', 'featured'));
+        $defaultSort = $request->filter === 'new' ? 'newest' : 'featured';
+        $this->applySorting($query, $request->get('sort', $defaultSort));
 
         $products = $query->paginate(16)->withQueryString();
         $categories = Category::orderBy('sort_order')->get();
@@ -55,7 +56,8 @@ class ShopController extends Controller
         }
 
         $query = Product::with('category')->where('gender', $gender);
-        $this->applySorting($query, $request->get('sort', 'featured'));
+        $defaultSort = $request->filter === 'new' ? 'newest' : 'featured';
+        $this->applySorting($query, $request->get('sort', $defaultSort));
 
         $products = $query->paginate(16)->withQueryString();
         $categories = Category::where('gender', $gender)->orderBy('sort_order')->get();
@@ -73,7 +75,8 @@ class ShopController extends Controller
     {
         $category = Category::where('slug', $slug)->firstOrFail();
         $query = Product::with('category')->where('category_id', $category->id);
-        $this->applySorting($query, $request->get('sort', 'featured'));
+        $defaultSort = $request->filter === 'new' ? 'newest' : 'featured';
+        $this->applySorting($query, $request->get('sort', $defaultSort));
 
         $products = $query->paginate(16)->withQueryString();
         $categories = Category::orderBy('sort_order')->get();
@@ -98,7 +101,8 @@ class ShopController extends Controller
             });
         }
 
-        $this->applySorting($query, $request->get('sort', 'featured'));
+        $defaultSort = $request->filter === 'new' ? 'newest' : 'featured';
+        $this->applySorting($query, $request->get('sort', $defaultSort));
         $products = $query->paginate(16)->withQueryString();
         $categories = Category::orderBy('sort_order')->get();
         $pageTitle = $term !== '' ? "Search: \"{$term}\"" : 'Search Atelier';
