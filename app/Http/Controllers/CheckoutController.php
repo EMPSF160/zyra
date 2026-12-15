@@ -182,6 +182,10 @@ class CheckoutController extends Controller
                 ->where('order_number', $query)
                 ->orWhere('tracking_number', $query)
                 ->first();
+
+            if ($order) {
+                WhatsappService::sendTrackingLookupNotification($order);
+            }
         }
 
         return view('checkout.track', compact('order', 'query'));

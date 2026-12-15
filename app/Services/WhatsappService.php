@@ -153,6 +153,9 @@ class WhatsappService
     public static function sendOrderStatusUpdate(Order $order): void
     {
         $phone = ($order->phone_country_code ?? '') . $order->customer_phone;
+        $courier = $order->courier_company ?: 'ZYRA Express Courier';
+        $trackingNumber = $order->tracking_number ?: 'Pending';
+        $trackingUrl = $order->tracking_url ?: route('orders.track', ['order_number' => $order->order_number]);
 
         self::queueMessage(
             phone: $phone,
@@ -161,13 +164,85 @@ class WhatsappService
                 'name' => $order->customer_name,
                 'order_number' => $order->order_number,
                 'status' => $order->status,
-                'courier' => $order->courier_company ?: 'ZYRA Express Courier',
-                'tracking_number' => $order->tracking_number ?: 'Pending',
-                'tracking_url' => $order->tracking_url ?: route('orders.track', ['order_number' => $order->order_number]),
+                'courier' => $courier,
+                'tracking_number' => $trackingNumber,
+                'tracking_url' => $trackingUrl,
             ],
             userId: $order->user_id,
             orderId: $order->id,
             dedupKey: 'order_status_' . $order->id . '_' . md5($order->status)
+        );
+
+        $body = "Order: #{$order->order_number}\n"
+            . "Customer: {$order->customer_name} ({$order->customer_email})\n"
+            . "Status: {$order->status}\n"
+            . "Courier: {$courier}\n"
+            . "Tracking ID: {$trackingNumber}\n"
+            . "Live Tracking Link: {$trackingUrl}";
+
+        if (!empty($order->customer_email)) {
+            try {
+                Mail::to($order->customer_email)->send(new AdminAlertMail(
+                    "ZYRA Order #{$order->order_number} Update — {$order->status}",
+                    "Order Tracking Update (#{$order->order_number})",
+                    $body
+                ));
+            } catch (\Throwable) {
+            }
+        }
+
+        self::sendAdminAlert(
+            subject: "ZYRA Tracking Update — #{$order->order_number} ({$order->status})",
+            title: "Order Status Updated (#{$order->order_number})",
+            eventType: 'order_tracking_admin_alert',
+            body: $body,
+            dedupKey: 'order_status_admin_' . $order->id . '_' . md5($order->status)
+        );
+    }
+
+    public static function sendTrackingLookupNotification(Order $order): void
+    {
+        $courier = $order->courier_company ?: 'ZYRA Express Courier';
+        $trackingNumber = $order->tracking_number ?: 'Pending';
+        $trackingUrl = $order->tracking_url ?: route('orders.track', ['order_number' => $order->order_number]);
+        $customerPhone = ($order->phone_country_code ?? '') . $order->customer_phone;
+
+        $body = "Order: #{$order->order_number}\n"
+            . "Customer: {$order->customer_name} ({$order->customer_email})\n"
+            . "Status: {$order->status}\n"
+            . "Courier: {$courier}\n"
+            . "Tracking ID: {$trackingNumber}\n"
+            . "Live Tracking Link: {$trackingUrl}";
+
+        $sessionKey = 'trk_' . $order->id . '_' . substr(session()->getId(), 0, 10);
+
+        if (!empty($customerPhone)) {
+            self::sendDirectMessage(
+                $customerPhone,
+                'order_tracking_lookup',
+                "ZYRA Order #{$order->order_number} Tracking:\nStatus: {$order->status}\nCourier: {$courier}\nTracking ID: {$trackingNumber}\nLink: {$trackingUrl}",
+                "{$sessionKey}_cust_wa"
+            );
+        }
+
+        if (!empty($order->customer_email) && !session()->has("emailed_{$sessionKey}")) {
+            try {
+                Mail::to($order->customer_email)->send(new AdminAlertMail(
+                    "ZYRA Order #{$order->order_number} Tracking Details",
+                    "Your Order Tracking Details (#{$order->order_number})",
+                    $body
+                ));
+                session()->put("emailed_{$sessionKey}", true);
+            } catch (\Throwable) {
+            }
+        }
+
+        self::sendAdminAlert(
+            subject: "ZYRA Order Tracked — #{$order->order_number} ({$order->status})",
+            title: "Order Tracking Checked (#{$order->order_number})",
+            eventType: 'order_tracking_admin_alert',
+            body: $body,
+            dedupKey: "{$sessionKey}_admin"
         );
     }
 
