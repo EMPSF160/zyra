@@ -55,19 +55,31 @@ class CartController extends Controller
 
         $cartCount = StorefrontService::getCartCount();
 
-        if (Auth::check() && Auth::user()->whatsapp_consent && Auth::user()->phone) {
+        if (Auth::check()) {
             $user = Auth::user();
-            WhatsappService::queueMessage(
-                phone: ($user->phone_country_code ?? '+1') . $user->phone,
-                eventType: 'add_to_cart',
-                variables: [
-                    'product_name' => $product->name,
-                    'price' => '$' . number_format((float) $product->price, 2),
-                    'cart_url' => route('cart.index'),
-                ],
-                userId: $user->id,
-                imageUrl: url($product->image)
-            );
+            if ($user->whatsapp_consent && $user->phone) {
+                WhatsappService::queueMessage(
+                    phone: ($user->phone_country_code ?? '+1') . $user->phone,
+                    eventType: 'add_to_cart',
+                    variables: [
+                        'product_name' => $product->name,
+                        'price' => '$' . number_format((float) $product->price, 2),
+                        'cart_url' => route('cart.index'),
+                    ],
+                    userId: $user->id,
+                    imageUrl: url($product->image)
+                );
+            }
+            if ($user->email) {
+                try {
+                    \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\AdminAlertMail(
+                        "ZYRA Shopping Bag — {$product->name}",
+                        "Added to Your ZYRA Bag",
+                        "Hello {$user->name},\n\n{$product->name} ({$color}) — $" . number_format((float) $product->price, 2) . " has been added to your shopping bag.\nView Bag: " . route('cart.index')
+                    ));
+                } catch (\Throwable) {
+                }
+            }
         }
 
         $actor = Auth::check()

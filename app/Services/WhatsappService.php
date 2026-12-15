@@ -8,6 +8,7 @@ use App\Mail\PromotionalLeadAdminMail;
 use App\Mail\PromotionalLeadCustomerMail;
 use App\Models\Order;
 use App\Models\PromotionalLead;
+use App\Models\User;
 use App\Models\WhatsappLog;
 use App\Models\WhatsappSetting;
 use App\Models\WhatsappTemplate;
@@ -148,6 +149,17 @@ class WhatsappService
             body: "Customer: {$order->customer_name}\nEmail: {$order->customer_email}\nPhone: {$phone}\nTotal: $" . number_format((float) $order->total_amount, 2) . "\nPayment: " . strtoupper($order->payment_method) . " (" . ucfirst($order->payment_status) . ")\nItems:\n{$itemsSummary}",
             dedupKey: "order_admin_{$order->id}"
         );
+
+        if (!empty($order->customer_email)) {
+            try {
+                Mail::to($order->customer_email)->send(new AdminAlertMail(
+                    "ZYRA Order Confirmed — #{$order->order_number}",
+                    "Thank You for Your Order (#{$order->order_number})",
+                    "Hello {$order->customer_name},\n\nYour ZYRA order is confirmed.\nTotal: $" . number_format((float) $order->total_amount, 2) . "\nPayment: " . strtoupper($order->payment_method) . " (" . ucfirst($order->payment_status) . ")\nDelivery: {$order->shipping_address}, {$order->city}, {$order->country}\n\nItems:\n{$itemsSummary}\n\nTrack Order: " . route('orders.track', ['order_number' => $order->order_number])
+                ));
+            } catch (\Throwable) {
+            }
+        }
     }
 
     public static function sendOrderStatusUpdate(Order $order): void
@@ -376,6 +388,32 @@ class WhatsappService
         if (!empty($adminEmail)) {
             try {
                 Mail::to($adminEmail)->send(new AdminAlertMail($subject, $title, $body));
+            } catch (\Throwable) {
+            }
+        }
+    }
+
+    public static function notifyUser(
+        User $user,
+        string $subject,
+        string $title,
+        string $eventType,
+        string $body,
+        ?string $dedupKey = null
+    ): void {
+        if ($user->whatsapp_consent && !empty($user->phone)) {
+            $phone = ($user->phone_country_code ?? '+1') . $user->phone;
+            self::sendDirectMessage(
+                $phone,
+                $eventType,
+                $body,
+                $dedupKey ? "{$dedupKey}_wa" : null
+            );
+        }
+
+        if (!empty($user->email)) {
+            try {
+                Mail::to($user->email)->send(new AdminAlertMail($subject, $title, $body));
             } catch (\Throwable) {
             }
         }

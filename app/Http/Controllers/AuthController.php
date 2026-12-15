@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AdminAlertMail;
 use App\Models\User;
 use App\Services\StorefrontService;
 use App\Services\WhatsappService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
@@ -43,6 +45,16 @@ class AuthController extends Controller
                     variables: ['name' => $user->name, 'time' => now()->format('M d, Y H:i')],
                     userId: $user->id
                 );
+            }
+            if ($user->email) {
+                try {
+                    Mail::to($user->email)->send(new AdminAlertMail(
+                        'ZYRA Sign-In Security Alert',
+                        'New Sign-In to Your ZYRA Account',
+                        "Hello {$user->name},\n\nYou signed in to ZYRA Atelier on " . now()->format('M d, Y H:i') . ".\nIf this was not you, please reset your password immediately."
+                    ));
+                } catch (\Throwable) {
+                }
             }
 
             if ($user->isAdmin()) {
@@ -106,6 +118,16 @@ class AuthController extends Controller
                 userId: $user->id,
                 dedupKey: "welcome_user_{$user->id}"
             );
+        }
+        if ($user->email) {
+            try {
+                Mail::to($user->email)->send(new AdminAlertMail(
+                    'Welcome to ZYRA Atelier',
+                    "Welcome, {$user->name}",
+                    "Welcome to ZYRA Atelier, {$user->name}.\nYour private client account is ready.\nExplore our collections: " . route('shop.index')
+                ));
+            } catch (\Throwable) {
+            }
         }
 
         return redirect()->route('account.dashboard')->with('success', 'Welcome to ZYRA. Your private account has been created.');

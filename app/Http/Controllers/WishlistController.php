@@ -56,6 +56,17 @@ class WishlistController extends Controller
             $added = true;
             $message = "{$product->name} saved to wishlist.";
 
+            if (Auth::check()) {
+                $user = Auth::user();
+                WhatsappService::notifyUser(
+                    user: $user,
+                    subject: "ZYRA Favorites — {$product->name}",
+                    title: "Saved to Your ZYRA Wishlist",
+                    eventType: 'wishlist_customer',
+                    body: "Hello {$user->name},\n\n{$product->name} ($" . number_format((float) $product->price, 2) . ") has been saved to your ZYRA Favorites.\nView Wishlist: " . route('wishlist.index')
+                );
+            }
+
             $actor = Auth::check()
                 ? Auth::user()->name . ' (' . Auth::user()->email . ')'
                 : 'Guest Visitor (Session ' . substr(session()->getId(), 0, 8) . ')';
