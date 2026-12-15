@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Country;
 use App\Models\Order;
 use App\Models\OrderCancellation;
 use App\Models\OrderItem;
@@ -37,6 +38,14 @@ class AccountController extends Controller
         ]);
 
         $validated['whatsapp_consent'] = $request->boolean('whatsapp_consent');
+
+        if (empty($validated['phone_country_code']) && !empty($validated['country'])) {
+            $matchedCountry = Country::whereRaw('LOWER(name) = ?', [strtolower(trim($validated['country']))])->first();
+            if ($matchedCountry) {
+                $validated['phone_country_code'] = $matchedCountry->dial_code;
+            }
+        }
+
         Auth::user()->update($validated);
 
         return back()->with('success', 'Your profile & WhatsApp preferences have been updated.');
