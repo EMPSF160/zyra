@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Wishlist;
+use App\Services\WhatsappService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -54,6 +55,17 @@ class WishlistController extends Controller
             ]);
             $added = true;
             $message = "{$product->name} saved to wishlist.";
+
+            $actor = Auth::check()
+                ? Auth::user()->name . ' (' . Auth::user()->email . ')'
+                : 'Guest Visitor (Session ' . substr(session()->getId(), 0, 8) . ')';
+
+            WhatsappService::sendAdminAlert(
+                subject: "ZYRA Wishlist Alert — {$product->name}",
+                title: "Product Added to Favorites",
+                eventType: 'wishlist_admin_alert',
+                body: "Customer: {$actor}\nProduct: {$product->name}\nPrice: $" . number_format((float) $product->price, 2) . "\nLink: " . route('product.show', $product->slug),
+            );
         }
 
         if ($request->expectsJson()) {

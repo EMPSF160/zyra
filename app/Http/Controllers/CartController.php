@@ -70,6 +70,17 @@ class CartController extends Controller
             );
         }
 
+        $actor = Auth::check()
+            ? Auth::user()->name . ' (' . Auth::user()->email . ')'
+            : 'Guest Visitor (Session ' . substr(session()->getId(), 0, 8) . ')';
+
+        WhatsappService::sendAdminAlert(
+            subject: "ZYRA Add-to-Bag Alert — {$product->name}",
+            title: "Product Added to Shopping Bag",
+            eventType: 'cart_admin_alert',
+            body: "Customer: {$actor}\nProduct: {$product->name}\nFinish: {$color}\nQty: {$quantity}\nPrice: $" . number_format((float) $product->price, 2) . "\nLink: " . route('product.show', $product->slug),
+        );
+
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => "{$product->name} added to your bag.",
