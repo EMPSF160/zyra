@@ -121,7 +121,7 @@ class WhatsappService
     public static function sendOrderConfirmation(Order $order): void
     {
         $order->load('items');
-        $phone = ($order->phone_country_code ?? '') . $order->customer_phone;
+        $phone = self::combinePhone($order->phone_country_code, $order->customer_phone);
         $itemsSummary = $order->items->map(fn ($i) => "{$i->product_name} (x{$i->quantity}) - $" . number_format((float) $i->total, 2))->implode("\n");
 
         self::queueMessage(
@@ -164,7 +164,7 @@ class WhatsappService
 
     public static function sendOrderStatusUpdate(Order $order): void
     {
-        $phone = ($order->phone_country_code ?? '') . $order->customer_phone;
+        $phone = self::combinePhone($order->phone_country_code, $order->customer_phone);
         $courier = $order->courier_company ?: 'ZYRA Express Courier';
         $trackingNumber = $order->tracking_number ?: 'Pending';
         $trackingUrl = $order->tracking_url ?: route('orders.track', ['order_number' => $order->order_number]);
@@ -217,7 +217,7 @@ class WhatsappService
         $courier = $order->courier_company ?: 'ZYRA Express Courier';
         $trackingNumber = $order->tracking_number ?: 'Pending';
         $trackingUrl = $order->tracking_url ?: route('orders.track', ['order_number' => $order->order_number]);
-        $customerPhone = ($order->phone_country_code ?? '') . $order->customer_phone;
+        $customerPhone = self::combinePhone($order->phone_country_code, $order->customer_phone);
 
         $body = "Order: #{$order->order_number}\n"
             . "Customer: {$order->customer_name} ({$order->customer_email})\n"
@@ -402,7 +402,7 @@ class WhatsappService
         ?string $dedupKey = null
     ): void {
         if ($user->whatsapp_consent && !empty($user->phone)) {
-            $phone = ($user->phone_country_code ?? '+1') . $user->phone;
+            $phone = self::combinePhone($user->phone_country_code, $user->phone);
             self::sendDirectMessage(
                 $phone,
                 $eventType,
@@ -417,6 +417,16 @@ class WhatsappService
             } catch (\Throwable) {
             }
         }
+    }
+
+    public static function combinePhone(?string $countryCode, ?string $phone): string
+    {
+        $clean = preg_replace('/[^0-9+]/', '', (string) $phone);
+        if ($clean === '') {
+            return '';
+        }
+
+        return str_starts_with($clean, '+') ? $clean : (($countryCode ?: '+1') . $clean);
     }
 
     private static function fallbackBody(string $eventType): string

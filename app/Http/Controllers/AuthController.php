@@ -40,7 +40,7 @@ class AuthController extends Controller
             $user = Auth::user();
             if ($user->whatsapp_consent && $user->phone) {
                 WhatsappService::queueMessage(
-                    phone: ($user->phone_country_code ?? '+1') . $user->phone,
+                    phone: WhatsappService::combinePhone($user->phone_country_code, $user->phone),
                     eventType: 'login_security',
                     variables: ['name' => $user->name, 'time' => now()->format('M d, Y H:i')],
                     userId: $user->id

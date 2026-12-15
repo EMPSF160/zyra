@@ -59,7 +59,7 @@ class CartController extends Controller
             $user = Auth::user();
             if ($user->whatsapp_consent && $user->phone) {
                 WhatsappService::queueMessage(
-                    phone: ($user->phone_country_code ?? '+1') . $user->phone,
+                    phone: WhatsappService::combinePhone($user->phone_country_code, $user->phone),
                     eventType: 'add_to_cart',
                     variables: [
                         'product_name' => $product->name,
