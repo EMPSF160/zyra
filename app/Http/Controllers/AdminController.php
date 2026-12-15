@@ -54,6 +54,68 @@ class AdminController extends Controller
         return view('admin.products', compact('products', 'categories'));
     }
 
+    public function storeProduct(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'gender' => ['required', 'in:men,women,unisex'],
+            'price' => ['required', 'numeric', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'min:1'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'sku' => ['nullable', 'string', 'max:80', 'unique:products,sku'],
+            'material' => ['nullable', 'string', 'max:255'],
+            'dimensions' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'image_file' => ['nullable', 'image', 'max:5120'],
+            'image_url' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $imagePath = trim((string) ($validated['image_url'] ?? ''));
+        if ($request->hasFile('image_file')) {
+            $file = $request->file('image_file');
+            $filename = Str::slug($validated['name']) . '-' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('images/products'), $filename);
+            $imagePath = '/images/products/' . $filename;
+        }
+        if ($imagePath === '') {
+            $imagePath = '/images/products/watch-chronos.png';
+        }
+
+        $baseSlug = Str::slug($validated['name']) ?: 'zyra-piece';
+        $slug = $baseSlug;
+        $suffix = 1;
+        while (Product::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $suffix++;
+        }
+
+        $sku = !empty($validated['sku'])
+            ? strtoupper($validated['sku'])
+            : 'ZY-' . strtoupper(Str::random(6));
+
+        $product = Product::create([
+            'category_id' => $validated['category_id'],
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'sku' => $sku,
+            'gender' => $validated['gender'],
+            'price' => $validated['price'],
+            'compare_at_price' => $validated['compare_at_price'] ?? null,
+            'description' => $validated['description'] ?: 'Crafted in the ZYRA Atelier with signature architectural precision.',
+            'material' => $validated['material'] ?: 'Full-grain Italian leather & brushed steel',
+            'dimensions' => $validated['dimensions'] ?: 'Atelier Standard',
+            'colors' => [['name' => 'Signature', 'hex' => '#171717']],
+            'image' => $imagePath,
+            'gallery' => [$imagePath],
+            'stock' => $validated['stock'],
+            'is_new_arrival' => $request->boolean('is_new_arrival'),
+            'is_best_seller' => $request->boolean('is_best_seller'),
+            'is_featured' => $request->boolean('is_featured'),
+        ]);
+
+        return back()->with('success', "New piece '{$product->name}' added" . ($product->is_new_arrival ? ' to New Arrivals.' : ' to catalog.'));
+    }
+
     public function updateProduct(Request $request, Product $product)
     {
         $validated = $request->validate([
@@ -62,9 +124,18 @@ class AdminController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
         ]);
 
+        $validated['is_new_arrival'] = $request->boolean('is_new_arrival');
         $product->update($validated);
 
         return back()->with('success', "{$product->name} updated.");
+    }
+
+    public function deleteProduct(Product $product)
+    {
+        $name = $product->name;
+        $product->delete();
+
+        return back()->with('success', "'{$name}' removed from catalog.");
     }
 
     public function orders()
