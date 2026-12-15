@@ -131,18 +131,13 @@ class AccountController extends Controller
             orderId: $order->id
         );
 
-        if ($settings->admin_notification_phone) {
-            WhatsappService::queueMessage(
-                phone: $settings->admin_notification_phone,
-                eventType: 'cancellation',
-                variables: [
-                    'order_number' => $order->order_number,
-                    'scope' => $scopeLabel . ' (Admin Alert)',
-                    'reason' => $validated['reason'],
-                ],
-                orderId: $order->id
-            );
-        }
+        WhatsappService::sendAdminAlert(
+            subject: "ZYRA Order Cancellation — #{$order->order_number}",
+            title: "Cancellation Submitted (#{$order->order_number})",
+            eventType: 'cancellation_admin_alert',
+            body: "Order: #{$order->order_number}\nCustomer: {$order->customer_name} ({$order->customer_email})\nScope: {$scopeLabel}\nReason: {$validated['reason']}\nComments: " . ($validated['comments'] ?: 'None'),
+            dedupKey: "cancel_admin_{$order->id}_" . time()
+        );
 
         return back()->with('success', 'Cancellation submitted and refund request initiated.');
     }

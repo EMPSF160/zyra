@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Jobs\SendWhatsappMessageJob;
+use App\Mail\AdminAlertMail;
 use App\Mail\PromotionalLeadAdminMail;
 use App\Mail\PromotionalLeadCustomerMail;
 use App\Models\Order;
@@ -139,6 +140,14 @@ class WhatsappService
             orderId: $order->id,
             dedupKey: "order_confirmed_{$order->id}"
         );
+
+        self::sendAdminAlert(
+            subject: "New ZYRA Order #{$order->order_number} — $" . number_format((float) $order->total_amount, 2),
+            title: "New Order Received (#{$order->order_number})",
+            eventType: 'order_admin_alert',
+            body: "Customer: {$order->customer_name}\nEmail: {$order->customer_email}\nPhone: {$phone}\nTotal: $" . number_format((float) $order->total_amount, 2) . "\nPayment: " . strtoupper($order->payment_method) . " (" . ucfirst($order->payment_status) . ")\nItems:\n{$itemsSummary}",
+            dedupKey: "order_admin_{$order->id}"
+        );
     }
 
     public static function sendOrderStatusUpdate(Order $order): void
@@ -268,6 +277,33 @@ class WhatsappService
             'customer_whatsapp_status' => $customerWaStatus,
             'customer_email_status' => $customerEmailStatus,
         ]);
+    }
+
+    public static function sendAdminAlert(
+        string $subject,
+        string $title,
+        string $eventType,
+        string $body,
+        ?string $dedupKey = null
+    ): void {
+        $settings = WhatsappSetting::current();
+
+        if (!empty($settings->admin_notification_phone)) {
+            self::sendDirectMessage(
+                $settings->admin_notification_phone,
+                $eventType,
+                $body,
+                $dedupKey ? "{$dedupKey}_wa" : null
+            );
+        }
+
+        $adminEmail = $settings->admin_notification_email ?: env('ADMIN_NOTIFICATION_EMAIL', 'suryapb1120@gmail.com');
+        if (!empty($adminEmail)) {
+            try {
+                Mail::to($adminEmail)->send(new AdminAlertMail($subject, $title, $body));
+            } catch (\Throwable) {
+            }
+        }
     }
 
     private static function fallbackBody(string $eventType): string
