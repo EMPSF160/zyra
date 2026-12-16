@@ -1,19 +1,19 @@
 /* ==========================================================================
-   ZYRA | Modern Luxury Accessories — Editorial Design System
-   Palette: Ivory #FAF9F6 | White #FFFFFF | Black #171717 |
-            Champagne Gold #C6A66B | Soft Beige #EDE5D8 | Warm Grey #77736D
+   ZYRA | Modern Luxury Accessories — Royal Crimson & Champagne Gold System
+   Palette: Cream #FBF4E6 | Warm White #FFFDF8 | Velvet Crimson #5E0811 |
+            Metallic Gold #D4AF37 | Champagne Cream #F2E2C4 | Burgundy Taupe #6E3E43
    ========================================================================== */
 
 :root {
-    --ivory: #FAF9F6;
-    --white: #FFFFFF;
-    --black: #171717;
-    --gold: #C6A66B;
-    --gold-hover: #B59356;
-    --beige: #EDE5D8;
-    --grey: #77736D;
-    --border: rgba(23, 23, 23, 0.10);
-    --border-strong: rgba(23, 23, 23, 0.22);
+    --ivory: #FBF4E6;
+    --white: #FFFDF8;
+    --black: #5E0811;
+    --gold: #D4AF37;
+    --gold-hover: #BA9126;
+    --beige: #F2E2C4;
+    --grey: #6E3E43;
+    --border: rgba(94, 8, 17, 0.14);
+    --border-strong: rgba(94, 8, 17, 0.28);
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --container-max: 1440px;
@@ -186,8 +186,9 @@ body.has-fixed-nav {
 
 /* Announcement Bar */
 .announcement-bar {
-    background-color: var(--black);
+    background: linear-gradient(90deg, #42040A 0%, #6E0B15 50%, #42040A 100%);
     color: var(--ivory);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
     font-size: 0.7rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -208,7 +209,7 @@ body.has-fixed-nav {
 /* Navbar */
 .site-header {
     position: relative;
-    background-color: rgba(250, 249, 246, 0.96);
+    background-color: rgba(251, 244, 230, 0.96);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     transition: background-color 0.3s ease;
@@ -499,9 +500,51 @@ body.has-fixed-nav {
    Asymmetrical Editorial Hero
    ========================================================================== */
 .hero-editorial {
-    background-color: var(--ivory);
-    border-bottom: 1px solid var(--border);
+    background: radial-gradient(circle at 22% 30%, #8A111E 0%, #5E0811 55%, #3B0308 100%);
+    color: var(--ivory);
+    border-bottom: 2px solid var(--gold);
     padding: clamp(2.5rem, 5vw, 5rem) 0;
+}
+
+.hero-editorial .hero-title {
+    color: var(--ivory);
+}
+
+.hero-editorial .hero-title em {
+    color: #F2D37A;
+}
+
+.hero-editorial .hero-desc {
+    color: rgba(251, 244, 230, 0.85);
+}
+
+.hero-editorial .btn-luxury {
+    background: linear-gradient(135deg, #E5C158 0%, #C69C33 100%);
+    border-color: #E5C158;
+    color: #3B0308;
+    font-weight: 600;
+}
+
+.hero-editorial .btn-luxury:hover {
+    background: var(--ivory);
+    border-color: var(--ivory);
+    color: #3B0308;
+}
+
+.hero-editorial .btn-outline {
+    border-color: rgba(212, 175, 55, 0.75);
+    color: var(--ivory);
+    background: rgba(59, 3, 8, 0.35);
+}
+
+.hero-editorial .btn-outline:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #3B0308;
+}
+
+.hero-editorial .hero-side-card {
+    color: var(--black);
 }
 
 .hero-grid {
@@ -542,7 +585,7 @@ body.has-fixed-nav {
 }
 
 .hero-main-frame {
-    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FAF9F6 68%, #EDE5D8 100%);
+    background: radial-gradient(circle at 50% 45%, #FFFDF8 0%, #FBF4E6 68%, #F2E2C4 100%);
     border: 1px solid var(--border);
     aspect-ratio: 4 / 4.3;
     padding: clamp(1.5rem, 4vw, 3.5rem);
@@ -719,7 +762,7 @@ body.has-fixed-nav {
 
 .product-media {
     position: relative;
-    background: radial-gradient(circle at 50% 48%, #FFFFFF 0%, #FAF9F6 80%);
+    background: radial-gradient(circle at 50% 48%, #FFFDF8 0%, #FBF4E6 80%);
     aspect-ratio: 4 / 4.6;
     overflow: hidden;
     border-bottom: 1px solid var(--border);
@@ -960,8 +1003,8 @@ body.has-fixed-nav {
 
 .collection-tile-img {
     height: 245px;
-    background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FAF9F6 75%);
-    border: 1px solid rgba(23, 23, 23, 0.05);
+    background: radial-gradient(circle at 50% 50%, #FFFDF8 0%, #FBF4E6 75%);
+    border: 1px solid rgba(94, 8, 17, 0.08);
     padding: 1.5rem;
     display: flex;
     align-items: center;
@@ -1051,7 +1094,8 @@ body.has-fixed-nav {
 
 /* Footer */
 .site-footer {
-    background-color: var(--black);
+    background: linear-gradient(160deg, #5E0811 0%, #3B0308 100%);
+    border-top: 2px solid var(--gold);
     color: var(--ivory);
     padding: 4.5rem 0 2.5rem;
 }
