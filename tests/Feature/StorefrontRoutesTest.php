@@ -62,19 +62,20 @@ class StorefrontRoutesTest extends TestCase
 
     public function test_cart_wishlist_and_checkout_flow(): void
     {
+        $customer = User::where('role', 'customer')->firstOrFail();
         $product = Product::firstOrFail();
 
-        $this->postJson('/wishlist/toggle', ['product_id' => $product->id])
+        $this->actingAs($customer)->postJson('/wishlist/toggle', ['product_id' => $product->id])
             ->assertStatus(200)
             ->assertJson(['added' => true]);
 
-        $this->postJson('/cart/add', ['product_id' => $product->id, 'quantity' => 1])
+        $this->actingAs($customer)->postJson('/cart/add', ['product_id' => $product->id, 'quantity' => 1])
             ->assertStatus(200)
             ->assertJson(['cart_count' => 1]);
 
-        $this->get('/checkout')->assertStatus(200);
+        $this->actingAs($customer)->get('/checkout')->assertStatus(200);
 
-        $response = $this->post('/checkout', [
+        $response = $this->actingAs($customer)->post('/checkout', [
             'customer_name' => 'Test Client',
             'customer_email' => 'client@zyra-luxury.com',
             'customer_phone' => '+1 212 555 0199',
