@@ -57,6 +57,14 @@ class AuthController extends Controller
                 }
             }
 
+            $userPhone = WhatsappService::combinePhone($user->phone_country_code, $user->phone) ?: 'Not provided';
+            WhatsappService::sendAdminAlert(
+                subject: "ZYRA User Login Alert — {$user->name} ({$user->email})",
+                title: "User Logged In: {$user->name}",
+                eventType: 'login_admin_alert',
+                body: "Name: {$user->name}\nEmail: {$user->email}\nPhone: {$userPhone}\nRole: " . ucfirst($user->role) . "\nIP: " . $request->ip() . "\nTime: " . now()->format('d M Y, h:i A')
+            );
+
             if ($user->isAdmin()) {
                 return redirect()->intended(route('admin.dashboard'));
             }
@@ -129,6 +137,15 @@ class AuthController extends Controller
             } catch (\Throwable) {
             }
         }
+
+        $userPhone = WhatsappService::combinePhone($user->phone_country_code, $user->phone) ?: 'Not provided';
+        WhatsappService::sendAdminAlert(
+            subject: "New ZYRA User Registered — {$user->name} ({$user->email})",
+            title: "New Customer Registration: {$user->name}",
+            eventType: 'register_admin_alert',
+            body: "Name: {$user->name}\nEmail: {$user->email}\nPhone: {$userPhone}\nWhatsApp Consent: " . ($consent ? 'Yes' : 'No') . "\nIP: " . $request->ip() . "\nRegistered At: " . now()->format('d M Y, h:i A'),
+            dedupKey: "register_admin_{$user->id}"
+        );
 
         return redirect()->route('account.dashboard')->with('success', 'Welcome to ZYRA. Your private account has been created.');
     }
