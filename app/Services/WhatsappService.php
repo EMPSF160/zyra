@@ -122,7 +122,7 @@ class WhatsappService
     {
         $order->load('items');
         $phone = self::combinePhone($order->phone_country_code, $order->customer_phone);
-        $itemsSummary = $order->items->map(fn ($i) => "{$i->product_name} (x{$i->quantity}) - $" . number_format((float) $i->total, 2))->implode("\n");
+        $itemsSummary = $order->items->map(fn($i) => "{$i->product_name} (x{$i->quantity}) - $" . number_format((float) $i->total, 2))->implode("\n");
 
         self::queueMessage(
             phone: $phone,
@@ -384,7 +384,7 @@ class WhatsappService
             );
         }
 
-        $adminEmail = $settings->admin_notification_email ?: env('ADMIN_NOTIFICATION_EMAIL', 'prakashsurya3015@gmail.com');
+        $adminEmail = $settings->admin_notification_email ?: env('ADMIN_NOTIFICATION_EMAIL', 'meyyappan0222@gmail.com');
         if (!empty($adminEmail)) {
             try {
                 Mail::to($adminEmail)->send(new AdminAlertMail($subject, $title, $body));
