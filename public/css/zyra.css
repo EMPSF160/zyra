@@ -1,19 +1,20 @@
 /* ==========================================================================
-   ZYRA | Modern Luxury Accessories — Royal Crimson & Champagne Gold System
-   Palette: Cream #FBF4E6 | Warm White #FFFDF8 | Velvet Crimson #5E0811 |
-            Metallic Gold #D4AF37 | Champagne Cream #F2E2C4 | Burgundy Taupe #6E3E43
+   ZYRA | Modern Luxury Accessories — Logo-Matched Obsidian & Amber System
+   Palette (Logo-Only): Pure White #FFFFFF | Soft Slate #F6F7F9 |
+   Obsidian Charcoal #1C2229 | Vibrant Orange #FF6A00 | Amber #FFA200
    ========================================================================== */
 
 :root {
-    --ivory: #FBF4E6;
-    --white: #FFFDF8;
-    --black: #5E0811;
-    --gold: #D4AF37;
-    --gold-hover: #BA9126;
-    --beige: #F2E2C4;
-    --grey: #6E3E43;
-    --border: rgba(94, 8, 17, 0.14);
-    --border-strong: rgba(94, 8, 17, 0.28);
+    --ivory: #F6F7F9;
+    --white: #FFFFFF;
+    --black: #1C2229;
+    --gold: #FF6A00;
+    --gold-hover: #E05800;
+    --amber: #FFA200;
+    --beige: #ECEFF3;
+    --grey: #55606D;
+    --border: rgba(28, 34, 41, 0.10);
+    --border-strong: rgba(28, 34, 41, 0.22);
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --container-max: 1440px;
@@ -186,9 +187,9 @@ body.has-fixed-nav {
 
 /* Announcement Bar */
 .announcement-bar {
-    background: linear-gradient(90deg, #42040A 0%, #6E0B15 50%, #42040A 100%);
-    color: var(--ivory);
-    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    background: #1C2229;
+    color: #FFFFFF;
+    border-bottom: 1px solid rgba(255, 106, 0, 0.35);
     font-size: 0.7rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -209,8 +210,9 @@ body.has-fixed-nav {
 /* Navbar */
 .site-header {
     position: relative;
-    background-color: rgba(251, 244, 230, 0.96);
-    backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 4px 24px rgba(28, 34, 41, 0.04);
     border-bottom: 1px solid var(--border);
     transition: background-color 0.3s ease;
 }
@@ -500,51 +502,55 @@ body.has-fixed-nav {
    Asymmetrical Editorial Hero
    ========================================================================== */
 .hero-editorial {
-    background: radial-gradient(circle at 22% 30%, #8A111E 0%, #5E0811 55%, #3B0308 100%);
-    color: var(--ivory);
+    background: radial-gradient(circle at 20% 25%, #2B333D 0%, #1C2229 58%, #12161B 100%);
+    color: #FFFFFF;
     border-bottom: 2px solid var(--gold);
-    padding: clamp(2.5rem, 5vw, 5rem) 0;
+    padding: clamp(2.75rem, 5.5vw, 5.25rem) 0;
 }
 
 .hero-editorial .hero-title {
-    color: var(--ivory);
+    color: #FFFFFF;
 }
 
 .hero-editorial .hero-title em {
-    color: #F2D37A;
+    background: linear-gradient(135deg, #FF6A00 0%, #FFA200 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .hero-editorial .hero-desc {
-    color: rgba(251, 244, 230, 0.85);
+    color: rgba(255, 255, 255, 0.78);
 }
 
 .hero-editorial .btn-luxury {
-    background: linear-gradient(135deg, #E5C158 0%, #C69C33 100%);
-    border-color: #E5C158;
-    color: #3B0308;
+    background: linear-gradient(135deg, #FF6A00 0%, #FFA200 100%);
+    border-color: #FF6A00;
+    color: #FFFFFF;
     font-weight: 600;
+    box-shadow: 0 10px 28px rgba(255, 106, 0, 0.28);
 }
 
 .hero-editorial .btn-luxury:hover {
-    background: var(--ivory);
-    border-color: var(--ivory);
-    color: #3B0308;
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: #1C2229;
 }
 
 .hero-editorial .btn-outline {
-    border-color: rgba(212, 175, 55, 0.75);
-    color: var(--ivory);
-    background: rgba(59, 3, 8, 0.35);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .hero-editorial .btn-outline:hover {
-    background: var(--gold);
-    border-color: var(--gold);
-    color: #3B0308;
+    background: #FF6A00;
+    border-color: #FF6A00;
+    color: #FFFFFF;
 }
 
 .hero-editorial .hero-side-card {
     color: var(--black);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
 }
 
 .hero-grid {
@@ -585,7 +591,7 @@ body.has-fixed-nav {
 }
 
 .hero-main-frame {
-    background: radial-gradient(circle at 50% 45%, #FFFDF8 0%, #FBF4E6 68%, #F2E2C4 100%);
+    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F6F7F9 68%, #ECEFF3 100%);
     border: 1px solid var(--border);
     aspect-ratio: 4 / 4.3;
     padding: clamp(1.5rem, 4vw, 3.5rem);
@@ -762,7 +768,7 @@ body.has-fixed-nav {
 
 .product-media {
     position: relative;
-    background: radial-gradient(circle at 50% 48%, #FFFDF8 0%, #FBF4E6 80%);
+    background: radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F6F7F9 80%);
     aspect-ratio: 4 / 4.6;
     overflow: hidden;
     border-bottom: 1px solid var(--border);
@@ -1003,8 +1009,8 @@ body.has-fixed-nav {
 
 .collection-tile-img {
     height: 245px;
-    background: radial-gradient(circle at 50% 50%, #FFFDF8 0%, #FBF4E6 75%);
-    border: 1px solid rgba(94, 8, 17, 0.08);
+    background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #F6F7F9 75%);
+    border: 1px solid rgba(28, 34, 41, 0.08);
     padding: 1.5rem;
     display: flex;
     align-items: center;
@@ -1094,9 +1100,9 @@ body.has-fixed-nav {
 
 /* Footer */
 .site-footer {
-    background: linear-gradient(160deg, #5E0811 0%, #3B0308 100%);
+    background: linear-gradient(160deg, #1C2229 0%, #11151A 100%);
     border-top: 2px solid var(--gold);
-    color: var(--ivory);
+    color: #FFFFFF;
     padding: 4.5rem 0 2.5rem;
 }
 

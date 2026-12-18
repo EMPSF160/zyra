@@ -98,8 +98,8 @@
             </div>
             <header class="site-header">
                 <div class="container navbar-inner">
-                    <a href="./index.html" class="brand-logo" aria-label="ZYRA Home">
-                        ZYRA<span class="brand-dot"></span>
+                    <a href="./index.html" class="brand-logo" aria-label="Zyra Home" style="display:inline-flex;align-items:center;">
+                        <img src="./public/images/zyra-logo.jpg" alt="Zyra" style="height:38px;width:auto;mix-blend-mode:multiply;">
                     </a>
                     <ul class="nav-center">
                         <li class="nav-item">
@@ -179,7 +179,7 @@
         </div>
         <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
             <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:1.5rem;border-bottom:1px solid var(--border);">
-                <a href="./index.html" class="brand-logo" style="font-size:1.5rem;">ZYRA<span class="brand-dot"></span></a>
+                <a href="./index.html" class="brand-logo" style="display:inline-flex;align-items:center;"><img src="./public/images/zyra-logo.jpg" alt="Zyra" style="height:34px;width:auto;mix-blend-mode:multiply;"></a>
                 <button type="button" id="mobile-menu-close" aria-label="Close Menu"><i data-lucide="x" style="width:24px;height:24px;"></i></button>
             </div>
             <form action="./shop.html" method="GET" style="margin:1.5rem 0;display:flex;gap:0.5rem;border-bottom:1px solid var(--black);padding-bottom:0.5rem;">
@@ -206,7 +206,7 @@
             <div class="container">
                 <div class="footer-grid">
                     <div>
-                        <a href="./index.html" class="brand-logo" style="color:var(--ivory);margin-bottom:1rem;">ZYRA<span class="brand-dot"></span></a>
+                        <a href="./index.html" class="brand-logo" style="display:inline-block;background:#FFFFFF;padding:6px 14px;border-radius:6px;margin-bottom:1rem;"><img src="./public/images/zyra-logo.jpg" alt="Zyra" style="height:34px;width:auto;"></a>
                         <p style="font-size:0.88rem;color:rgba(250,249,246,0.68);max-width:300px;line-height:1.7;">
                             The Art of Everyday Luxury. Modern accessories sculpted in full-grain leather, brushed steel, and pure mulberry silk.
                         </p>

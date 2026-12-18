@@ -7,8 +7,8 @@
     <section style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.25rem;">
         <div style="width: 100%; max-width: 480px;">
             <div style="text-align: center; margin-bottom: 2rem;">
-                <a href="{{ route('home') }}" class="brand-logo" style="justify-content: center;">
-                    ZYRA<span class="brand-dot"></span>
+                <a href="{{ route('home') }}" class="brand-logo" style="justify-content: center; display: inline-flex;">
+                    <img src="/images/zyra-logo.jpg" alt="Zyra" style="height: 44px; width: auto; mix-blend-mode: multiply;">
                 </a>
             </div>
             <div style="background: var(--white); border: 1px solid var(--border); padding: clamp(2rem, 5vw, 3rem);">

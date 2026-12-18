@@ -31,7 +31,7 @@
     <div class="admin-shell">
         <aside class="admin-sidebar">
             <div>
-                <a href="{{ route('home') }}" class="brand-logo" style="font-size: 1.55rem;">ZYRA<span class="brand-dot"></span></a>
+                <a href="{{ route('home') }}" class="brand-logo" style="display:inline-flex;align-items:center;"><img src="/images/zyra-logo.jpg" alt="Zyra" style="height: 34px; width: auto; mix-blend-mode: multiply;"></a>
                 <div class="eyebrow" style="font-size: 0.62rem; margin-top: 0.35rem;">Maison Administration</div>
 
                 <ul class="admin-nav">
