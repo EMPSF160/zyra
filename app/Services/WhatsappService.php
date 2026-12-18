@@ -384,7 +384,7 @@ class WhatsappService
             );
         }
 
-        $adminEmail = $settings->admin_notification_email ?: env('ADMIN_NOTIFICATION_EMAIL', 'meyyappan0222@gmail.com');
+        $adminEmail = $settings->admin_notification_email ?: env('ADMIN_NOTIFICATION_EMAIL', 'meyyappa3108@gmail.com');
         if (!empty($adminEmail)) {
             try {
                 Mail::to($adminEmail)->send(new AdminAlertMail($subject, $title, $body));

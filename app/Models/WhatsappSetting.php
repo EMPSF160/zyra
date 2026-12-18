@@ -37,7 +37,7 @@ class WhatsappSetting extends Model
             'business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID'),
             'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
             'admin_notification_phone' => env('WHATSAPP_ADMIN_PHONE', '+918056205964'),
-            'admin_notification_email' => env('ADMIN_NOTIFICATION_EMAIL', 'meyyappan0222@gmail.com'),
+            'admin_notification_email' => env('ADMIN_NOTIFICATION_EMAIL', 'meyyappa3108@gmail.com'),
             'is_enabled' => true,
             'abandoned_cart_intervals' => [30, 120, 1440],
             'cancellable_statuses' => ['Order Confirmed', 'Order Packed'],
